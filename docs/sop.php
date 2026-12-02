@@ -155,8 +155,7 @@ if ($docSlug !== '') {
                         <button type="button" class="btn btn-primary" id="docTocOpen">☰ Daftar Isi</button>
                         <?php foreach ($pdfs as $pdf): ?>
                             <a href="<?= e(url('docs/download.php')) ?>?id=<?= (int)$pdf['id'] ?>" class="btn btn-outline">
-                                ⬇ <?= e($pdf['caption'] ?: 'Unduh SOP (PDF)')
-                                ?>
+                                ⬇ <?= e($pdf['caption'] ?: 'Unduh SOP (PDF)') ?>
                             </a>
                         <?php endforeach; ?>
                         <?php if ($acked): ?>
