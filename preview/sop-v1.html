@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratinjau Modul SOP — LJU IT Helpdesk</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#1d3fb5">LJU</div>
+            <div style="min-width:0">
+                <div class="sidebar-brand-name">LJU IT Helpdesk</div>
+                <div class="sidebar-brand-sub">PT Lampung Jasa Utama</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-group-label">Struktur Dokumentasi</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">▦</span><span>Dashboard</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">📘</span><span>Panduan Aplikasi</span><span class="sidebar-badge">3</span></a>
+            <a href="#" class="sidebar-link active"><span class="sidebar-icon">🎯</span><span>SOP Digital</span><span class="sidebar-badge">2</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">❓</span><span>FAQ / Knowledge Base</span></a>
+            <div class="sidebar-group-label">Aplikasi Operasional</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">✉</span><span>Tiket Saya</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">＋</span><span>Buat Tiket</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">◉</span><span>Pengaduan Jaringan</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">🔔</span><span>Notifikasi</span></a>
+            <div class="sidebar-group-label">Tata Kelola &amp; Panduan Teknis</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Kelola Dokumentasi</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">🎯</span><span>Kelola SOP</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <span class="avatar-initial" style="width:32px;height:32px;font-size:12px">AS</span>
+                <div style="min-width:0">
+                    <div class="sidebar-user-name">Ahmad Subandi</div>
+                    <div class="sidebar-user-role">Staf TI</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn-icon sidebar-toggle" id="sidebarToggle" aria-expanded="false">☰</button>
+            <nav class="topbar-crumbs">
+                <a href="#">Beranda</a><span class="sep">›</span><strong>SOP Digital</strong>
+            </nav>
+            <div class="topbar-divider"></div>
+            <div class="topbar-user">
+                <div class="topbar-user-info">
+                    <div class="topbar-user-name">Ahmad Subandi</div>
+                    <div class="topbar-user-meta">Staf TI</div>
+                </div>
+                <span class="avatar-initial" style="width:36px;height:36px;font-size:13px">AS</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="alert alert-info">
+                <strong>Pratinjau statis</strong> — halaman <code>docs/sop.php</code> (bagian daftar SOP &amp; bagian halaman baca)
+                memakai <code>assets/css/app.css</code> asli. Nilai &amp; data adalah contoh.
+            </div>
+
+            <!-- ===== HERO ===== -->
+            <section class="docs-hero sop-hero-top">
+                <div class="docs-hero-inner">
+                    <div class="doc-meta-row">
+                        <span class="pill pill-primary">🎯 Standar Operasional Prosedur</span>
+                        <span class="pill">Diperbarui 26 Nov 2026</span>
+                        <span class="pill pill-ghost">📌 2 SOP wajib belum Anda baca</span>
+                    </div>
+                    <h1 class="docs-hero-title">SOP Digital LJU</h1>
+                    <p class="docs-hero-sub">
+                        Kumpulan Standar Operasional Prosedur resmi PT Lampung Jasa Utama. Baca, unduh PDF, lalu
+                        tandai sebagai sudah dibaca &amp; dipahami.
+                    </p>
+                    <form class="docs-search" onsubmit="return false">
+                        <span class="docs-search-icon">🔎</span>
+                        <input type="search" class="docs-search-input" placeholder="Cari nomor SOP, judul, atau kata kunci…">
+                        <button type="button" class="btn btn-primary">Cari</button>
+                    </form>
+                    <div class="docs-hero-links">
+                        <a class="docs-hero-link" href="#">📘 Panduan Aplikasi</a>
+                        <a class="docs-hero-link" href="#daftar">📑 Daftar SOP</a>
+                    </div>
+                </div>
+                <div class="docs-stats">
+                    <div class="docs-stat"><div class="docs-stat-value">3</div><div class="docs-stat-label">SOP Terbit</div></div>
+                    <div class="docs-stat"><div class="docs-stat-value">2</div><div class="docs-stat-label">Berlaku</div></div>
+                    <div class="docs-stat"><div class="docs-stat-value">2</div><div class="docs-stat-label">Wajib Dibaca</div></div>
+                    <div class="docs-stat"><div class="docs-stat-value">1</div><div class="docs-stat-label">Perlu Tinjau</div></div>
+                </div>
+            </section>
+
+            <div class="docs-toolbar" id="daftar">
+                <div class="docs-tabs">
+                    <a href="#" class="docs-tab active">Semua SOP</a>
+                    <a href="#" class="docs-tab">Berlaku</a>
+                    <a href="#" class="docs-tab">Dalam Revisi</a>
+                    <a href="#" class="docs-tab">Dicabut</a>
+                </div>
+                <div class="docs-toolbar-note">Klik kartu untuk membaca SOP selengkapnya</div>
+            </div>
+
+            <div class="docs-section-head">
+                <h2 class="docs-section-title">📌 Wajib Dibaca — Belum Anda Tandai</h2>
+                <span class="docs-section-count">2 SOP</span>
+            </div>
+            <div class="doc-grid">
+                <a class="doc-card sop-card" href="#baca">
+                    <div class="doc-card-top">
+                        <span class="doc-card-icon">🎯</span>
+                        <span class="badge badge-resolved">Berlaku</span>
+                    </div>
+                    <div class="sop-card-number"><code>SOP/IT/001</code></div>
+                    <div class="doc-card-title">SOP Keamanan &amp; Tata Kelola Digital</div>
+                    <div class="doc-card-sub">Kebijakan dasar penggunaan sistem: autentikasi SSO, perlindungan kredensial, klasifikasi insiden, dan pelaporan ke helpdesk.</div>
+                    <div class="doc-card-tags">
+                        <span class="tag tag-mandatory">📌 Wajib Dibaca</span>
+                        <span class="tag">Seluruh Pegawai</span>
+                        <span class="tag tag-warn">⏳ Tinjau 35 hari</span>
+                    </div>
+                    <div class="doc-card-foot"><span>4 bagian</span><span>1 PDF</span><span>12 pembaca</span></div>
+                </a>
+                <a class="doc-card sop-card" href="#baca">
+                    <div class="doc-card-top">
+                        <span class="doc-card-icon">🎯</span>
+                        <span class="badge badge-resolved">Berlaku</span>
+                    </div>
+                    <div class="sop-card-number"><code>SOP/IT/002</code></div>
+                    <div class="doc-card-title">SOP Pelaporan Insiden TI</div>
+                    <div class="doc-card-sub">Langkah baku pelaporan gangguan TI: kanal pelaporan, klasifikasi prioritas, batas waktu respons, dan eskalasi.</div>
+                    <div class="doc-card-tags">
+                        <span class="tag tag-mandatory">📌 Wajib Dibaca</span>
+                        <span class="tag">Seluruh Pegawai</span>
+                    </div>
+                    <div class="doc-card-foot"><span>3 bagian</span><span>0 PDF</span><span>8 pembaca</span></div>
+                </a>
+                <a class="doc-card sop-card is-acked" href="#baca">
+                    <div class="doc-card-top">
+                        <span class="doc-card-icon">🎯</span>
+                        <span class="badge badge-progress">Dalam Revisi</span>
+                    </div>
+                    <div class="sop-card-number"><code>SOP/IT/003</code></div>
+                    <div class="doc-card-title">SOP Penggunaan Email Dinas</div>
+                    <div class="doc-card-sub">Etika dan tata cara penggunaan email kedinasan, tanda tangan resmi, serta larangan penerusan dokumen internal.</div>
+                    <div class="doc-card-tags">
+                        <span class="tag">Seluruh Pegawai</span>
+                    </div>
+                    <div class="doc-card-foot">
+                        <span>5 bagian</span><span>1 PDF</span><span class="sop-acked-flag">✅ Sudah dibaca</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- ===== HALAMAN BACA SOP ===== -->
+            <div class="docs-section-head" style="margin-top:30px">
+                <h2 class="docs-section-title">Contoh Halaman Baca SOP</h2>
+                <span class="docs-section-count">TOC + panel keberlakuan</span>
+            </div>
+
+            <div class="doc-layout" id="baca">
+                <aside class="doc-toc" id="docToc" aria-label="Daftar isi SOP">
+                    <div class="doc-toc-head">
+                        <span class="doc-toc-title">Daftar Isi SOP</span>
+                        <button type="button" class="doc-toc-close" id="docTocClose" aria-label="Tutup daftar isi">✕</button>
+                    </div>
+                    <div class="doc-toc-progress"><span id="docProgress"></span></div>
+                    <nav class="doc-toc-list">
+                        <a href="#sop-1" class="doc-toc-link level-1 active" data-anchor="sop-1"><span class="doc-toc-num">1</span><span class="doc-toc-text">Tujuan SOP</span></a>
+                        <a href="#sop-1-1" class="doc-toc-link level-2" data-anchor="sop-1-1"><span class="doc-toc-num">1.1</span><span class="doc-toc-text">Ruang Lingkup</span></a>
+                        <a href="#sop-2" class="doc-toc-link level-1" data-anchor="sop-2"><span class="doc-toc-num">2</span><span class="doc-toc-text">Kebijakan Keamanan</span></a>
+                        <a href="#sop-2-1" class="doc-toc-link level-2" data-anchor="sop-2-1"><span class="doc-toc-num">2.1</span><span class="doc-toc-text">Penanganan Insiden</span></a>
+                    </nav>
+                    <div class="doc-toc-foot"><a href="#" class="btn btn-ghost btn-sm" style="width:100%">← Semua SOP</a></div>
+                </aside>
+                <div class="doc-toc-backdrop" id="docTocBackdrop"></div>
+
+                <article class="doc-article">
+                    <nav class="crumbs no-print">
+                        <a href="#">Dashboard</a><span>›</span><a href="#">Dokumentasi</a>
+                        <span>›</span><a href="#">SOP</a><span>›</span>
+                        <span class="crumbs-current">SOP Keamanan &amp; Tata Kelola Digital</span>
+                    </nav>
+
+                    <header class="doc-hero sop-hero">
+                        <div class="doc-hero-main">
+                            <div class="doc-meta-row">
+                                <span class="pill pill-primary">🎯 SOP</span>
+                                <span class="pill"><code>SOP/IT/001</code></span>
+                                <span class="badge badge-resolved">Berlaku</span>
+                                <span class="pill pill-ghost">📌 Wajib Dibaca</span>
+                            </div>
+                            <h1 class="doc-title">SOP Keamanan &amp; Tata Kelola Digital</h1>
+                            <div class="doc-subtitle">Standar Operasional Penggunaan Sistem LJU</div>
+                            <p class="doc-summary">Kebijakan dasar penggunaan sistem: autentikasi SSO, perlindungan kredensial, klasifikasi insiden, dan pelaporan ke helpdesk.</p>
+                            <div class="doc-quickmeta">
+                                <span>📚 4 bagian</span><span>⏱ ±3 menit baca</span>
+                                <span>👥 12 pegawai sudah membaca</span><span>📄 1 PDF</span>
+                            </div>
+                            <div class="doc-actions no-print">
+                                <button type="button" class="btn btn-primary" id="docTocOpen">☰ Daftar Isi</button>
+                                <a href="#" class="btn btn-outline">⬇ Unduh SOP (PDF)</a>
+                                <button type="button" class="btn btn-ghost">🖨 Versi cetak</button>
+                            </div>
+                        </div>
+                    </header>
+
+                    <section class="sop-panel no-print">
+                        <div class="sop-panel-grid">
+                            <div class="sop-panel-item"><div class="sop-panel-label">Nomor SOP</div><div class="sop-panel-value">SOP/IT/001</div></div>
+                            <div class="sop-panel-item"><div class="sop-panel-label">Status</div><div class="sop-panel-value"><span class="badge badge-resolved">Berlaku</span></div></div>
+                            <div class="sop-panel-item"><div class="sop-panel-label">Mulai berlaku</div><div class="sop-panel-value">02 Jan 2025</div></div>
+                            <div class="sop-panel-item"><div class="sop-panel-label">Tinjau ulang</div><div class="sop-panel-value">31 Des 2026 <span class="badge badge-medium" style="margin-left:6px">Tinjau ulang dalam 35 hari</span></div></div>
+                            <div class="sop-panel-item"><div class="sop-panel-label">Pemilik SOP</div><div class="sop-panel-value">Biro Transformasi Digital</div></div>
+                            <div class="sop-panel-item"><div class="sop-panel-label">Berlaku untuk</div><div class="sop-panel-value">Seluruh Pegawai</div></div>
+                        </div>
+                        <div class="sop-ack">
+                            <div class="sop-ack-todo">
+                                <span class="sop-ack-icon">📌</span>
+                                <div>
+                                    <div class="sop-ack-title">Konfirmasi sudah membaca</div>
+                                    <div class="text-muted text-sm">Tandai setelah Anda membaca seluruh isi SOP ini.</div>
+                                </div>
+                            </div>
+                            <form onsubmit="return false" style="margin:0">
+                                <button type="button" class="btn btn-primary">✅ Saya sudah membaca &amp; memahami</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <section class="doc-downloads no-print">
+                        <div class="doc-downloads-title">📥 Unduh SOP (PDF)</div>
+                        <p class="text-muted text-sm" style="margin:0 0 12px">Simpan salinan resmi SOP untuk ditempel di area kerja atau dibaca offline.</p>
+                        <div class="download-grid">
+                            <a class="download-card" href="#">
+                                <span class="download-icon">📄</span>
+                                <span class="download-body">
+                                    <span class="download-name">SOP Keamanan Digital (resmi).pdf</span>
+                                    <span class="download-meta">PDF · 184,2 KB · 27 unduhan</span>
+                                </span>
+                                <span class="download-cta">Unduh</span>
+                            </a>
+                        </div>
+                    </section>
+
+                    <div class="doc-body" id="docBody">
+                        <section class="doc-section level-1" id="sop-1" data-anchor="sop-1">
+                            <h2 class="doc-section-title"><span class="doc-section-num">1</span>Tujuan SOP</h2>
+                            <div class="doc-section-content">
+                                <p>Standar Operasional Prosedur ini mengatur tata cara penggunaan seluruh sistem digital LJU
+                                    agar data tetap aman, konsisten, dan dapat diaudit.</p>
+                            </div>
+                        </section>
+                        <section class="doc-section level-2" id="sop-1-1" data-anchor="sop-1-1">
+                            <h3 class="doc-section-title"><span class="doc-section-num">1.1</span>Ruang Lingkup</h3>
+                            <div class="doc-section-content">
+                                <ul>
+                                    <li>Autentikasi SSO <code>lju.co.id</code> dan pengelolaan kata sandi.</li>
+                                    <li>Penggunaan aplikasi operasional (PMS, Arsip, Naskah Dinas).</li>
+                                    <li>Pelaporan insiden melalui portal helpdesk.</li>
+                                </ul>
+                            </div>
+                        </section>
+                        <section class="doc-section level-1" id="sop-2" data-anchor="sop-2">
+                            <h2 class="doc-section-title"><span class="doc-section-num">2</span>Kebijakan Keamanan</h2>
+                            <div class="doc-section-content">
+                                <blockquote>Kredensial login bersifat pribadi. Dilarang membagikan kata sandi atau memakai akun orang lain.</blockquote>
+                                <ol>
+                                    <li>Aktifkan kunci layar perangkat kerja.</li>
+                                    <li>Jangan menyimpan dokumen rahasia di perangkat pribadi.</li>
+                                    <li>Laporkan segera bila mencurigai akses tidak sah.</li>
+                                </ol>
+                            </div>
+                        </section>
+                        <section class="doc-section level-2" id="sop-2-1" data-anchor="sop-2-1">
+                            <h3 class="doc-section-title"><span class="doc-section-num">2.1</span>Penanganan Insiden</h3>
+                            <div class="doc-section-content">
+                                <p>Klasifikasi insiden: <strong>rendah</strong>, <strong>sedang</strong>, <strong>tinggi</strong>,
+                                    dan <strong>kritis</strong>. Insiden kritis wajib dilaporkan maksimal 15 menit sejak diketahui.</p>
+                                <table>
+                                    <thead><tr><th>Prioritas</th><th>Respons</th><th>Penyelesaian</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Kritis</td><td>15 menit</td><td>4 jam</td></tr>
+                                        <tr><td>Tinggi</td><td>30 menit</td><td>8 jam</td></tr>
+                                        <tr><td>Sedang</td><td>2 jam</td><td>2 hari kerja</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <footer class="doc-foot no-print">
+                        <div class="text-muted text-sm">Terakhir diperbarui 26 Nov 2026 · diunggah oleh Tim IT</div>
+                        <div class="doc-foot-nav">
+                            <button type="button" class="btn btn-ghost btn-sm" id="docPrint">🖨 Cetak SOP</button>
+                            <a href="#" class="btn btn-ghost btn-sm">Semua SOP</a>
+                        </div>
+                    </footer>
+                </article>
+            </div>
+
+            <!-- ===== BANNER DASHBOARD ===== -->
+            <div class="docs-section-head" style="margin-top:30px">
+                <h2 class="docs-section-title">Pengingat di Dashboard</h2>
+                <span class="docs-section-count">bila ada SOP wajib belum dibaca</span>
+            </div>
+            <section class="docs-sop-banner">
+                <div class="sop-icon" aria-hidden="true">🎯</div>
+                <div class="sop-body">
+                    <div class="sop-title">
+                        <span class="sop-flag">Perlu Tindakan</span>
+                        2 SOP wajib belum Anda tandai dibaca
+                    </div>
+                    <p class="sop-text">Baca lalu tandai sebagai sudah dipahami agar kepatuhan SOP Anda tercatat.</p>
+                    <div class="sop-quick">
+                        <a class="sop-quick-item" href="#baca">
+                            <span class="sop-quick-num">SOP/IT/001</span>
+                            <span class="sop-quick-title">SOP Keamanan &amp; Tata Kelola Digital</span>
+                            <span class="sop-quick-go">Baca →</span>
+                        </a>
+                        <a class="sop-quick-item" href="#baca">
+                            <span class="sop-quick-num">SOP/IT/002</span>
+                            <span class="sop-quick-title">SOP Pelaporan Insiden TI</span>
+                            <span class="sop-quick-go">Baca →</span>
+                        </a>
+                    </div>
+                </div>
+                <a href="#daftar" class="btn btn-outline">Buka Daftar SOP</a>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <span>© 2026 PT Lampung Jasa Utama (Perseroda)</span>
+            <span class="footer-right">Biro IT — Transformasi Digital</span>
+        </footer>
+    </div>
+</div>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

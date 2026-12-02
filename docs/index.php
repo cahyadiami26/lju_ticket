@@ -204,7 +204,11 @@ if ($docSlug !== '') {
  * B) Daftar dokumen (portal)
  * ============================================================ */
 $stats = docs_portal_stats($pdo);
-$documents = docs_list($pdo, ['q' => $q, 'category' => $cat]);
+$documents = docs_list($pdo, ['q' => $q, 'category' => $cat, 'type' => 'panduan']);
+$sopStats = docs_sop_stats($pdo);
+$sopPending = docs_sop_pending_count($pdo, (int)$user['id']);
+$sopHighlight = docs_sop_list($pdo, ['ack_user_id' => (int)$user['id'], 'status' => 'berlaku']);
+$sopHighlight = array_slice($sopHighlight, 0, 3);
 $categories = docs_categories();
 $popular = docs_popular($pdo, 3);
 $downloadTotal = docs_download_total($pdo);
@@ -237,6 +241,7 @@ foreach (array_keys($grouped) as $c) {
             <button type="submit" class="btn btn-primary">Cari</button>
         </form>
         <div class="docs-hero-links">
+            <a href="<?= e(url('docs/sop.php')) ?>" class="docs-hero-link">🎯 SOP Digital<?= $sopPending > 0 ? ' (' . (int)$sopPending . ' belum dibaca)' : '' ?></a>
             <a href="#daftar" class="docs-hero-link">📑 Daftar Isi (TOC)</a>
             <a href="#unduhan" class="docs-hero-link">📥 Unduh Paket PDF</a>
             <?php if ($q !== ''): ?>
@@ -255,8 +260,8 @@ foreach (array_keys($grouped) as $c) {
             <div class="docs-stat-label">Bab &amp; Sub-bab</div>
         </div>
         <div class="docs-stat">
-            <div class="docs-stat-value"><?= (int)$downloadTotal ?></div>
-            <div class="docs-stat-label">Unduhan PDF</div>
+            <div class="docs-stat-value"><?= (int)$sopStats['total'] ?></div>
+            <div class="docs-stat-label">SOP Digital</div>
         </div>
         <div class="docs-stat">
             <div class="docs-stat-value"><?= (int)$stats['views'] ?></div>
@@ -376,14 +381,68 @@ foreach (array_keys($grouped) as $c) {
     </div>
 </section>
 
-<section class="docs-sop-banner">
-    <div class="sop-icon">🎯</div>
-    <div class="sop-body">
-        <div class="sop-title">Standar Operasional Prosedur (SOP) Digital LJU <span class="sop-flag">Wajib Dibaca</span></div>
-        <p class="sop-text">Seluruh tata cara penggunaan sistem LJU diatur dalam SOP resmi. Kepatuhan pada SOP menjaga
-            keamanan data dan konsistensi layanan.</p>
+<section class="sop-module" id="sop">
+    <div class="sop-module-head">
+        <div>
+            <div class="doc-meta-row">
+                <span class="pill pill-primary">🎯 Standar Operasional Prosedur</span>
+                <?php if ($sopPending > 0): ?>
+                    <span class="pill pill-ghost">📌 <?= (int)$sopPending ?> wajib dibaca</span>
+                <?php endif; ?>
+            </div>
+            <h2 class="sop-module-title">SOP Digital LJU</h2>
+            <p class="sop-module-sub">Prosedur resmi yang mengikat seluruh pegawai. Baca ringkasannya di sini,
+                buka SOP lengkap, unduh PDF, lalu tandai sebagai sudah dibaca.</p>
+        </div>
+        <a href="<?= e(url('docs/sop.php')) ?>" class="btn btn-primary">Buka Semua SOP →</a>
     </div>
-    <a href="<?= e(url('docs/index.php')) ?>?kategori=teknis" class="btn btn-outline">Lihat SOP &amp; Keamanan</a>
+
+    <div class="sop-module-stats">
+        <div class="sop-module-stat"><span class="sop-module-stat-value"><?= (int)$sopStats['total'] ?></span><span class="sop-module-stat-label">SOP Terbit</span></div>
+        <div class="sop-module-stat"><span class="sop-module-stat-value"><?= (int)$sopStats['berlaku'] ?></span><span class="sop-module-stat-label">Berlaku</span></div>
+        <div class="sop-module-stat"><span class="sop-module-stat-value"><?= (int)$sopStats['mandatory'] ?></span><span class="sop-module-stat-label">Wajib Dibaca</span></div>
+        <div class="sop-module-stat"><span class="sop-module-stat-value"><?= (int)$sopStats['due'] ?></span><span class="sop-module-stat-label">Perlu Tinjau</span></div>
+    </div>
+
+    <?php if (!$sopHighlight): ?>
+        <div class="sop-module-empty">
+            Belum ada SOP yang diterbitkan. Hubungi tim IT bila SOP unit Anda belum tersedia di portal ini.
+        </div>
+    <?php else: ?>
+        <div class="sop-list">
+            <?php foreach ($sopHighlight as $s): ?>
+                <?php
+                $st = docs_sop_status($s);
+                $rv = docs_sop_review_state($s);
+                ?>
+                <a class="sop-row<?= !empty($s['user_acked']) ? ' is-acked' : '' ?>"
+                   href="<?= e(url('docs/sop.php')) ?>?doc=<?= e($s['slug']) ?>">
+                    <span class="sop-row-icon">🎯</span>
+                    <span class="sop-row-main">
+                        <span class="sop-row-title">
+                            <?= e($s['title']) ?>
+                            <?php if (!empty($s['is_mandatory'])): ?><span class="tag tag-mandatory">Wajib</span><?php endif; ?>
+                            <?php if ($rv['state'] === 'due'): ?><span class="tag tag-warn">Tinjau <?= (int)max(0, (int)$rv['days']) ?> hr</span><?php endif; ?>
+                            <?php if ($rv['state'] === 'overdue'): ?><span class="tag tag-danger">Tinjau lewat</span><?php endif; ?>
+                        </span>
+                        <span class="sop-row-meta">
+                            <?php if (!empty($s['sop_number'])): ?><span><code><?= e($s['sop_number']) ?></code></span><?php endif; ?>
+                            <span class="badge <?= e($st['badge']) ?>"><?= e($st['label']) ?></span>
+                            <span><?= (int)$s['sections_count'] ?> bagian</span>
+                            <span><?= (int)$s['pdf_count'] ?> PDF</span>
+                        </span>
+                    </span>
+                    <span class="sop-row-side">
+                        <?php if (!empty($s['user_acked'])): ?>
+                            <span class="sop-acked-flag">✅ Sudah dibaca</span>
+                        <?php else: ?>
+                            <span class="sop-row-cta">Baca SOP →</span>
+                        <?php endif; ?>
+                    </span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 </section>
 
 <section class="docs-bottom">

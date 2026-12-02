@@ -186,6 +186,7 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
         'notification_logs' => 'Batch 5', 'documents' => 'Batch 8',
         'document_sections' => 'Batch 8', 'document_files' => 'Batch 8',
         'document_imports' => 'Batch 8', 'document_views' => 'Batch 8',
+        'document_acknowledgements' => 'Batch 9 (SOP)',
     ];
     $existing = [];
     foreach ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_NUM) as $r) $existing[] = $r[0];
@@ -203,7 +204,10 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
                       'sla_response_due_at' => 'Batch 3', 'sla_breached' => 'Batch 3', 'escalate_level' => 'Batch 3',
                       'rating' => 'Batch 2'],
         'documents' => ['slug' => 'Batch 8', 'title' => 'Batch 8', 'category' => 'Batch 8',
-                        'cover_image' => 'Batch 8', 'is_published' => 'Batch 8', 'views' => 'Batch 8'],
+                        'cover_image' => 'Batch 8', 'is_published' => 'Batch 8', 'views' => 'Batch 8',
+                        'doc_type' => 'Batch 9 (SOP)', 'sop_number' => 'Batch 9 (SOP)',
+                        'sop_status' => 'Batch 9 (SOP)', 'review_date' => 'Batch 9 (SOP)',
+                        'is_mandatory' => 'Batch 9 (SOP)'],
         'document_sections' => ['document_id' => 'Batch 8', 'anchor' => 'Batch 8', 'body_html' => 'Batch 8',
                                 'level' => 'Batch 8', 'sort_order' => 'Batch 8'],
         'document_files' => ['document_id' => 'Batch 8', 'kind' => 'Batch 8', 'file_path' => 'Batch 8',

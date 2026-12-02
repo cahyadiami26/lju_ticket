@@ -13,12 +13,23 @@ VALUES
  'v2.4 (2025 Teknis)', 'operasional', 'Aktif Digunakan', 'Seluruh Pegawai', 'Tim Transformasi Digital LJU', 'cover.png', 1, 1, 'Tim IT')
 ON DUPLICATE KEY UPDATE title = VALUES(title);
 
-INSERT INTO documents (slug, title, subtitle, summary, version, category, badge, audience, owner, is_published, sort_order, created_by_name)
+INSERT INTO documents (slug, title, subtitle, summary, version, category, doc_type, sop_number, sop_status,
+    effective_date, review_date, is_mandatory, badge, audience, owner, is_published, sort_order, created_by_name)
 VALUES
 ('sop-keamanan-digital', 'SOP Keamanan & Tata Kelola Digital', 'Standar Operasional Penggunaan Sistem LJU',
  'Kebijakan dasar penggunaan sistem: autentikasi SSO, perlindungan kredensial, klasifikasi insiden, dan pelaporan ke helpdesk.',
- 'v1.3 (2025)', 'teknis', 'Wajib Dibaca', 'Seluruh Pegawai', 'Biro Transformasi Digital', 1, 2, 'Tim IT')
-ON DUPLICATE KEY UPDATE title = VALUES(title);
+ 'v1.3 (2025)', 'teknis', 'sop', 'SOP/IT/001', 'berlaku', '2025-01-02', '2026-12-31', 1,
+ 'Wajib Dibaca', 'Seluruh Pegawai', 'Biro Transformasi Digital', 1, 2, 'Tim IT')
+ON DUPLICATE KEY UPDATE title = VALUES(title), doc_type = VALUES(doc_type);
+
+INSERT INTO documents (slug, title, subtitle, summary, version, category, doc_type, sop_number, sop_status,
+    effective_date, review_date, is_mandatory, badge, audience, owner, is_published, sort_order, created_by_name)
+VALUES
+('sop-pelaporan-insiden-ti', 'SOP Pelaporan Insiden TI', 'Alur Pelaporan & Eskalasi Gangguan Sistem',
+ 'Langkah baku pelaporan gangguan TI: kanal pelaporan, klasifikasi prioritas, batas waktu respons, dan eskalasi.',
+ 'v1.0 (2025)', 'teknis', 'sop', 'SOP/IT/002', 'berlaku', '2025-03-01', '2026-12-01', 1,
+ 'Wajib Dibaca', 'Seluruh Pegawai', 'Tim IT LJU', 1, 3, 'Tim IT')
+ON DUPLICATE KEY UPDATE title = VALUES(title), doc_type = VALUES(doc_type);
 
 INSERT INTO document_sections (document_id, anchor, number_label, title, level, body_html, sort_order) VALUES
 (1, '1-pengenalan', '1', 'Pengenalan', 1, '<p><strong>Project Management System (PMS)</strong> adalah modul pengelolaan proyek internal PT Lampung Jasa Utama. Modul ini membantu pegawai memantau progres, mengelola tugas, serta melihat laporan kinerja dalam satu tempat.</p>\n<ul><li>Manajemen tugas harian dan mingguan</li><li>Sprint &amp; milestone proyek</li><li>Laporan kinerja tim</li></ul>\n<figure><img src="uploads/docs/manual-project-management/gambar-1.png" alt="Tampilan dasbor Project Management System"><figcaption>Dasbor utama Project Management System</figcaption></figure>', 0)
@@ -54,6 +65,18 @@ ON DUPLICATE KEY UPDATE title = VALUES(title), body_html = VALUES(body_html);
 
 INSERT INTO document_sections (document_id, anchor, number_label, title, level, body_html, sort_order) VALUES
 (2, '2-1-penanganan-insiden', '2.1', 'Penanganan Insiden', 2, '<p>Klasifikasi insiden: <strong>rendah</strong>, <strong>sedang</strong>, <strong>tinggi</strong>, dan <strong>kritis</strong>. Insiden kritis wajib dilaporkan maksimal 15 menit sejak diketahui.</p>', 3)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body_html = VALUES(body_html);
+
+INSERT INTO document_sections (document_id, anchor, number_label, title, level, body_html, sort_order) VALUES
+(3, '1-tujuan', '1', 'Tujuan', 1, '<p>SOP ini mengatur cara pegawai melaporkan gangguan layanan TI agar penanganan cepat, tercatat, dan dapat diaudit.</p>', 0)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body_html = VALUES(body_html);
+
+INSERT INTO document_sections (document_id, anchor, number_label, title, level, body_html, sort_order) VALUES
+(3, '2-kanal-pelaporan', '2', 'Kanal Pelaporan', 1, '<ol><li>Portal helpdesk → menu <strong>Buat Tiket</strong>.</li><li>Bila sistem tidak dapat diakses, hubungi helpdesk Ext. 104.</li><li>Insiden kritis: telepon helpdesk sekaligus buat tiket.</li></ol>', 1)
+ON DUPLICATE KEY UPDATE title = VALUES(title), body_html = VALUES(body_html);
+
+INSERT INTO document_sections (document_id, anchor, number_label, title, level, body_html, sort_order) VALUES
+(3, '2-1-batas-waktu', '2.1', 'Batas Waktu Respons', 2, '<table><thead><tr><th>Prioritas</th><th>Respons</th><th>Penyelesaian</th></tr></thead><tbody><tr><td>Kritis</td><td>15 menit</td><td>4 jam</td></tr><tr><td>Tinggi</td><td>30 menit</td><td>8 jam</td></tr><tr><td>Sedang</td><td>2 jam</td><td>2 hari kerja</td></tr><tr><td>Rendah</td><td>1 hari kerja</td><td>5 hari kerja</td></tr></tbody></table>', 2)
 ON DUPLICATE KEY UPDATE title = VALUES(title), body_html = VALUES(body_html);
 
 INSERT INTO document_files (document_id, kind, file_name, file_path, mime_type, file_size, caption, sort_order) VALUES

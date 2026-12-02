@@ -718,6 +718,110 @@ table.kpi td:first-child { font-weight: 700; color: var(--text-2); }
 .sop-flag { font-size: 10px; font-weight: 800; background: #fff; color: var(--brand-strong); border: 1px solid #cfdcf7; border-radius: var(--radius-pill); padding: 2px 9px; }
 .sop-text { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
 
+/* ============================================================
+   MODUL SOP (Batch 9) — kartu, panel keberlakuan, tanda baca
+   ============================================================ */
+
+/* Banner SOP di dashboard: daftar cepat */
+.sop-quick { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.sop-quick-item {
+    display: flex; align-items: center; gap: 9px; padding: 7px 11px;
+    background: #fff; border: 1px solid #dce6fa; border-radius: 10px;
+    color: var(--text); font-size: 12.5px;
+}
+.sop-quick-item:hover { border-color: var(--brand); color: var(--text); }
+.sop-quick-num { font-size: 10.5px; font-weight: 800; color: var(--brand-strong); background: var(--brand-soft); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.sop-quick-title { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sop-quick-go { font-size: 11.5px; font-weight: 800; color: var(--brand); white-space: nowrap; }
+
+/* Modul SOP di portal panduan */
+.sop-module {
+    background: linear-gradient(135deg, #eef3ff 0%, #f8fbff 60%, #ffffff 100%);
+    border: 1px solid #d8e3fb; border-radius: var(--radius-lg);
+    padding: 22px 24px; margin-bottom: 22px; box-shadow: var(--shadow-xs);
+}
+.sop-module-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.sop-module-title { font-size: 19px; font-weight: 800; letter-spacing: -.01em; margin: 8px 0 4px; }
+.sop-module-sub { font-size: 12.5px; color: var(--muted); margin: 0; max-width: 66ch; line-height: 1.6; }
+.sop-module-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.sop-module-stat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; }
+.sop-module-stat-value { display: block; font-size: 20px; font-weight: 800; line-height: 1.2; color: var(--brand-strong); }
+.sop-module-stat-label { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: 2px; }
+.sop-module-empty { font-size: 12.5px; color: var(--muted); background: #fff; border: 1px dashed var(--border-strong); border-radius: 12px; padding: 14px; }
+
+.sop-list { display: flex; flex-direction: column; gap: 8px; }
+.sop-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: #fff; border: 1px solid var(--border); border-radius: 13px; color: var(--text);
+    transition: border-color .14s, box-shadow .14s, transform .14s;
+}
+.sop-row:hover { border-color: #c9d9f7; box-shadow: var(--shadow-md); transform: translateY(-1px); color: var(--text); }
+.sop-row.is-acked { background: #fbfefc; border-color: #d6efe4; }
+.sop-row-icon {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--brand-soft);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+}
+.sop-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sop-row-title { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.sop-row-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+.sop-row-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.sop-row-cta { font-size: 11.5px; font-weight: 800; color: var(--brand); white-space: nowrap; }
+
+/* Penanda pada tag kartu */
+.tag-mandatory { background: var(--warning-soft); color: #8a5a06; }
+.tag-warn { background: #fdf3d8; color: #8a5c07; }
+.tag-danger { background: var(--danger-soft); color: #96201f; }
+.sop-acked-flag { font-size: 11.5px; font-weight: 800; color: #0a6b49; white-space: nowrap; }
+
+/* Kartu SOP di daftar (docs/sop.php) */
+.sop-card { border-color: #dbe6fb; }
+.sop-card .doc-card-icon { background: var(--brand-soft); }
+.sop-card.is-acked { border-color: #cfe9dd; }
+.sop-card-number { font-size: 11px; color: var(--brand-strong); }
+.sop-card-number code { background: var(--brand-soft); border-radius: 6px; padding: 2px 7px; font-size: 10.5px; }
+
+/* Panel keberlakuan di halaman baca SOP */
+.sop-hero .doc-title { margin-bottom: 4px; }
+.sop-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow-xs);
+}
+.sop-panel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
+.sop-panel-item { min-width: 0; }
+.sop-panel-label { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.sop-panel-value { font-size: 13px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.sop-panel-value code { background: var(--chip); border-radius: 6px; padding: 2px 7px; font-size: 11.5px; }
+
+/* Blok tanda baca */
+.sop-ack {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    margin-top: 16px; padding: 14px 16px; border-radius: 13px;
+    background: var(--brand-soft-2); border: 1px solid #d8e3fb;
+}
+.sop-ack { background: #f8faff; border-color: #dbe6fb; }
+.sop-ack-done, .sop-ack-todo { display: flex; align-items: center; gap: 11px; }
+.sop-ack-icon { font-size: 19px; }
+.sop-ack-title { font-size: 13px; font-weight: 800; }
+.sop-ack:has(.sop-ack-done) { background: #f5fdf9; border-color: #cfe9dd; }
+
+/* Halaman daftar SOP: hero */
+.sop-hero-top .docs-hero-title { margin-bottom: 4px; }
+.form-control-sm { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+.status-inline { margin: 0; }
+
+@media (max-width: 980px) {
+    .sop-module-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sop-panel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .sop-row { flex-wrap: wrap; }
+    .sop-row-side { width: 100%; justify-content: flex-end; }
+    .sop-panel-grid { grid-template-columns: 1fr; }
+    .sop-ack { flex-direction: column; align-items: flex-start; }
+    .sop-ack form { width: 100%; }
+    .sop-ack form .btn { width: 100%; }
+}
+
 /* Bantuan & offline */
 .docs-bottom { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; align-items: start; }
 .docs-contact, .docs-offline { margin-bottom: 0; }

@@ -98,7 +98,7 @@ lju_ticket/
 │   ├── sla.php              # Mesin SLA + eskalasi otomatis
 │   ├── reports.php          # Query agregasi laporan
 │   ├── pdf.php              # Integrasi domPDF (manual)
-│   ├── docs.php             # Dokumentasi: query, TOC, sanitasi HTML, statistik
+│   ├── docs.php             # Dokumentasi & SOP: query, TOC, sanitasi HTML, statistik, tanda baca
 │   ├── docs_import.php      # Impor XML/ZIP + gambar + PDF (validasi & transaksi)
 │   ├── header.php           # Layout header + topbar (design v2)
 │   ├── sidebar.php          # Layout sidebar
@@ -111,6 +111,7 @@ lju_ticket/
 │   ├── migration_batch4.sql # Migrasi modul jaringan (DB lama)
 │   ├── migration_batch5.sql # Migrasi SLA & notifikasi (DB lama)
 │   ├── migration_batch8.sql # Migrasi Dokumentasi & SOP (DB lama)
+│   ├── migration_batch9.sql # Migrasi modul SOP: kolom SOP + tanda baca (DB lama)
 │   └── seed/docs/           # Seed contoh dokumentasi (SQL + gambar + PDF)
 ├── cron/
 │   └── sla.php              # Cron SLA & eskalasi (tiap 10 menit, token)
@@ -122,6 +123,11 @@ lju_ticket/
 ├── tickets/
 │   ├── create.php           # Form buat tiket
 │   └── view.php             # Detail tiket + komunikasi + aksi IT
+├── docs/
+│   ├── index.php            # Portal panduan aplikasi (kartu + TOC + PDF) + modul SOP
+│   ├── sop.php              # Halaman SOP pengguna (cari, saring status, tanda baca)
+│   ├── download.php         # Unduh PDF/gambar dokumen
+│   └── contoh-xml.php       # Contoh XML panduan (?type=sop untuk contoh SOP)
 ├── admin/
 │   ├── tickets.php          # Manajemen tiket (meja kerja IT)
 │   ├── faq.php              # Kelola FAQ / Knowledge Base
@@ -180,6 +186,7 @@ lju_ticket/
    Bila melakukan upgrade (bukan instalasi baru), jalankan migrasi:
    ```bash
    mysql -u lju_helpdesk -p lju_helpdesk < database/migration_batch8.sql
+   mysql -u lju_helpdesk -p lju_helpdesk < database/migration_batch9.sql   # modul SOP
    ```
    Lalu (opsional) isi data contoh agar portal tidak kosong:
    ```bash
@@ -202,10 +209,11 @@ lju_ticket/
 | **5** | **SLA & Escalation + Notification Center** — SLA otomatis, peringatan, notifikasi in-app/email/WA | ✅ Selesai |
 | **6** | **Reporting & Analytics + domPDF** — Dashboard manajerial, laporan SLA, export PDF (domPDF manual) | ✅ Selesai |
 | **8** | **Dokumentasi Aplikasi & SOP** — panduan online + TOC drawer, unduh PDF, impor XML/ZIP, tampilan baru | ✅ Selesai |
+| **9** | **Modul SOP** — kelola SOP (nomor, status, masa berlaku, tinjau ulang), halaman SOP pengguna, tanda baca, pengingat wajib baca | ✅ Selesai |
 | ~~7~~ | ~~Network Monitoring MikroTik~~ — dihapus atas permintaan (diganti Batch 8) | ❌ Dihapus |
 
-**Status: Batch 1–6 + Batch 8 selesai** (A–H terpenuhi; modul MikroTik dihapus). Langkah selanjutnya:
-konfigurasi server, isi `config/config.php`, import database + `migration_batch8.sql`, install domPDF manual,
+**Status: Batch 1–6 + Batch 8 + Batch 9 selesai** (A–H terpenuhi; modul MikroTik dihapus). Langkah selanjutnya:
+konfigurasi server, isi `config/config.php`, import database + `migration_batch8.sql` + `migration_batch9.sql`, install domPDF manual,
 aktifkan cron SLA, impor dokumentasi pertama, lalu uji di https://helpdesk.lju.co.id.
 
 ---
@@ -289,7 +297,21 @@ export PDF domPDF ✅ (`reports/export.php`) + export CSV untuk Excel ✅.
 | Riwayat impor | Audit setiap impor (berhasil/gagal, jumlah bab/gambar/PDF) | ✅ tabel `document_imports` |
 | Penerbitan | Terbitkan/sembunyikan dokumen, hapus beserta berkasnya (admin) | ✅ |
 | Statistik | Jumlah dokumen, bab, unduhan, dan pembacaan harian | ✅ tabel `document_views` |
-| Contoh XML | Tombol **Unduh contoh XML** di halaman impor | ✅ `docs/contoh-xml.php` |
+| Contoh XML | Tombol **Unduh contoh XML** (panduan) dan **Contoh XML SOP** di halaman impor | ✅ `docs/contoh-xml.php` |
+
+#### G2. Modul SOP (Batch 9)
+| Fitur | Keterangan | Status |
+|-------|------------|--------|
+| Halaman SOP pengguna | Daftar SOP: cari, saring status (Berlaku/Revisi/Dicabut), kartu bernomor SOP | ✅ `docs/sop.php` |
+| SOP di Panduan & SOP | Modul **SOP Digital LJU** di portal panduan + tautan hero, statistik, dan 3 SOP teratas | ✅ `docs/index.php` |
+| Halaman baca SOP | TOC drawer, panel keberlakuan (nomor, status, mulai berlaku, tinjau ulang, pemilik), unduh PDF, cetak | ✅ `docs/sop.php?doc=slug` |
+| Tanda baca | Tombol "Saya sudah membaca & memahami" per pegawai, bisa dibatalkan, tampil di daftar & dashboard | ✅ tabel `document_acknowledgements` |
+| Pengingat wajib baca | Banner dashboard + badge sidebar berisi jumlah SOP wajib yang belum ditandai | ✅ `dashboard.php`, `includes/sidebar.php` |
+| Kelola SOP (IT) | Ubah tipe dokumen, nomor SOP, status, tanggal berlaku, jadwal tinjau, wajib-baca; ubah status cepat dari tabel | ✅ `admin/sop.php` |
+| Jadwal tinjau | Penanda "Tinjau ≤ 60 hari" dan "Tinjau ulang terlambat" otomatis | ✅ `docs_sop_review_state()` |
+| Kepatuhan | Daftar pegawai yang sudah menandai tiap SOP + total tanda baca | ✅ `admin/sop.php?edit=ID` |
+| Impor XML SOP | Elemen `<type>sop</type>`, `<sop_number>`, `<sop_status>`, `<effective_date>`, `<review_date>`, `<mandatory>` | ✅ `includes/docs_import.php` |
+| Panduan → SOP | Panduan lama bisa dijadikan SOP tanpa unggah ulang XML | ✅ `admin/sop.php#jadikan-sop` |
 
 > **Modul Monitoring MikroTik (Batch 7) dihapus** beserta halaman, cron, konstanta, dan tabelnya.
 > Tabel `mikrotik_*` di database lama boleh dibiarkan atau dihapus manual (lihat catatan di `migration_batch8.sql`).
@@ -303,12 +325,30 @@ Panduan. Seluruh komponen lama (tiket, jaringan, laporan, FAQ, pengaturan) otoma
 
 ### Migrasi database (bila sudah pernah import schema lama)
 - Batch 4 menambah tabel `rooms` + `network_checks` dan kolom `room_id`, `technician_action`, `checked_at`.
-- Jalankan berurutan: `mysql -u user -p lju_helpdesk < database/migration_batch4.sql`, lalu `< database/migration_batch5.sql`, lalu `< database/migration_batch8.sql` (Batch 6 hanya halaman laporan; Batch 7/MikroTik dihapus).
+- Jalankan berurutan: `mysql -u user -p lju_helpdesk < database/migration_batch4.sql`, lalu `< database/migration_batch5.sql`, `< database/migration_batch8.sql`, dan `< database/migration_batch9.sql` (Batch 6 hanya halaman laporan; Batch 7/MikroTik dihapus).
 - Batch 8 menambah tabel `documents`, `document_sections`, `document_files`, `document_imports`, `document_views` + pengaturan portal dokumentasi.
+- Batch 9 menambah kolom SOP pada `documents` (`doc_type`, `sop_number`, `sop_status`, `effective_date`, `review_date`, `is_mandatory`) dan tabel `document_acknowledgements` (tanda "sudah dibaca"). Migrasinya idempoten (kolom hanya ditambah bila belum ada).
 - Instalasi baru cukup import `database/schema.sql` (sudah lengkap).
 
 ---
 ## Changelog
+
+### Batch 9 — Modul SOP (2026-11-26)
+- `database/migration_batch9.sql`: migrasi idempoten (stored procedure sementara) untuk kolom SOP pada `documents` — `doc_type`, `sop_number`, `sop_status`, `effective_date`, `review_date`, `is_mandatory` — plus indeks `idx_documents_type` dan tabel `document_acknowledgements`.
+- `database/schema.sql`: kolom SOP + tabel `document_acknowledgements` (total 19 tabel), aman untuk instalasi baru.
+- `includes/docs.php`: helper SOP — `docs_types()`, `docs_is_sop()`, `docs_sop_statuses()`, `docs_sop_status()`, `docs_sop_review_state()` (penanda tinjau ≤ 60 hari / terlambat), `docs_sop_list()`, `docs_sop_stats()`, `docs_ack_record()`/`docs_ack_remove()`/`docs_ack_has()`/`docs_ack_map()`/`docs_ack_users()`, `docs_sop_save_meta()`, `docs_sop_pending_count()`. `docs_list()` kini menerima filter `type`.
+- `docs/sop.php` (**baru**): halaman SOP pengguna — hero + statistik, saring status, kartu SOP dengan nomor/status/penanda wajib-baca, halaman baca memakai TOC drawer, panel keberlakuan, unduh PDF, tombol **Saya sudah membaca & memahami SOP**.
+- `admin/sop.php` (**baru**): Kelola SOP untuk IT — statistik, tabel SOP (ubah status cepat, terbitkan/sembunyikan), form metadata (tipe, nomor, status, tanggal berlaku, jadwal tinjau, wajib-baca), daftar pegawai yang sudah menandai, dan konversi panduan lama menjadi SOP.
+- `docs/index.php`: portal panduan kini hanya menampilkan `doc_type = panduan`; ditambah modul **SOP Digital LJU** (statistik, 3 SOP berlaku teratas, status tanda baca) menggantikan banner SOP statis.
+- `dashboard.php`: banner SOP dinamis — bila ada SOP wajib yang belum dibaca, tampil daftar cepat beserta tautan baca.
+- `includes/sidebar.php`: menu baru **SOP Digital** (badge = jumlah SOP wajib belum dibaca) dan **Kelola SOP** untuk tim IT; badge panduan kini menghitung panduan saja.
+- `admin/docs.php`: form impor menerima tipe dokumen + metadata SOP, dua tombol contoh XML (panduan & SOP), tabel menampilkan badge tipe, dan contoh XML di dokumentasi diperluas.
+- `includes/docs_import.php`: membaca `<type>`, `<sop_number>`, `<sop_status>`, `<effective_date>`, `<review_date>`, `<mandatory>`; metadata SOP lama dipertahankan bila elemen dikosongkan (`COALESCE`).
+- `docs/contoh-xml.php`: `?type=sop` menghasilkan template XML SOP lengkap dengan tanggal otomatis.
+- `assets/css/app.css`: komponen SOP — modul SOP di portal, daftar `.sop-row`, kartu SOP, panel keberlakuan, blok tanda baca, tag wajib/tinjau, responsif.
+- `database/seed/docs/seed.sql`: SOP contoh ditandai `doc_type = sop` + nomor/status/masa berlaku, dan tambahan SOP kedua berisi tabel batas waktu respons.
+- `install-check.php`: pemeriksaan tabel `document_acknowledgements` serta kolom SOP pada `documents`.
+- `README.md`: bagian G2 (fitur SOP), format XML SOP, migrasi Batch 9, dan changelog ini.
 
 ### Batch 1 — Fondasi (2026-11-26)
 - `config/config.example.php` + `config/config.php`: konfigurasi DB helpdesk & DB users, DEV_MODE, URL logo/avatar.
@@ -442,6 +482,25 @@ Contoh lengkap bisa diunduh langsung dari halaman impor (**Unduh contoh XML**) a
 </document>
 ```
 
+**Bila dokumen yang diimpor adalah SOP**, tambahkan metadata berikut di dalam `<meta>`
+(semua opsional kecuali `<type>`):
+
+```xml
+  <meta>
+    <slug>sop-penggunaan-email-dinas</slug>
+    <title>SOP Penggunaan Email Dinas</title>
+    <category>teknis</category>
+    <type>sop</type>                          <!-- panduan | sop -->
+    <sop_number>SOP/IT/012</sop_number>
+    <sop_status>berlaku</sop_status>          <!-- draf | berlaku | direvisi | dicabut -->
+    <effective_date>2026-01-02</effective_date>
+    <review_date>2027-01-02</review_date>
+    <mandatory>1</mandatory>                  <!-- 1 = wajib dibaca seluruh pengguna -->
+  </meta>
+```
+
+Template siap pakai bisa diunduh dari halaman impor: tombol **Contoh XML Panduan** dan **Contoh XML SOP**.
+
 **Aturan penting**
 
 | Bagian | Keterangan |
@@ -452,7 +511,10 @@ Contoh lengkap bisa diunduh langsung dari halaman impor (**Unduh contoh XML**) a
 | `<body>` | HTML sederhana. Tag diizinkan: p, br, ul/ol/li, h2–h6, table, img, a, strong, em, pre, code, blockquote, figure, dl. Script/iframe/style otomatis dibuang. |
 | `<img src>` | Cukup nama file; sistem menulis ulang menjadi `uploads/docs/<slug>/<nama>`. |
 | `<pdf file>` | Nama file PDF yang diunggah. `caption` menjadi label tombol unduh. |
-| Mode **Ganti isi dokumen** | Slug tetap dipertahankan agar tautan lama tidak rusak. |
+| `<type>` | `panduan` (default) atau `sop`. SOP otomatis muncul di halaman **SOP Digital** dan dapat diwajibkan baca. |
+| `<sop_status>` | `draf`, `berlaku`, `direvisi`, atau `dicabut`. Status asing otomatis dianggap `berlaku`. |
+| `<review_date>` | Jadwal tinjau ulang; sistem menandai SOP yang mendekati (≤ 60 hari) atau melewati jadwal. |
+| Mode **Ganti isi dokumen** | Slug tetap dipertahankan agar tautan lama tidak rusak. Metadata SOP lama tidak dihapus bila elemennya dikosongkan. |
 
 Batas ukuran (dapat diubah di `config/config.php`): paket XML/ZIP 20 MB, satu PDF 25 MB, satu gambar 5 MB.
 

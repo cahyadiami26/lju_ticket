@@ -41,6 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'audience' => trim($_POST['audience'] ?? ''),
             'badge'    => trim($_POST['badge'] ?? ''),
             'summary'  => trim($_POST['summary'] ?? ''),
+            'type'     => trim($_POST['doc_type'] ?? ''),
+            'sop_number' => trim($_POST['sop_number'] ?? ''),
+            'sop_status' => trim($_POST['sop_status'] ?? ''),
+            'effective_date' => trim($_POST['effective_date'] ?? ''),
+            'review_date' => trim($_POST['review_date'] ?? ''),
+            'mandatory' => !empty($_POST['is_mandatory']) ? '1' : '',
         ];
         $res = docs_import(
             $pdo,
@@ -133,6 +139,7 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a href="<?= e(url('docs/index.php')) ?>" class="btn btn-ghost" target="_blank" rel="noopener">↗ Lihat Portal</a>
+        <a href="<?= e(url('admin/sop.php')) ?>" class="btn btn-ghost">🎯 Kelola SOP</a>
         <a href="<?= e(url('admin/docs.php')) ?>?form=1" class="btn btn-primary">＋ Impor Dokumentasi</a>
     </div>
 </div>
@@ -241,12 +248,55 @@ require_once __DIR__ . '/../includes/header.php';
                 <label for="summary">Ringkasan</label>
                 <input type="text" class="form-control" id="summary" name="summary" placeholder="Ringkasan singkat">
             </div>
+            <div class="form-group">
+                <label for="doc_type">Tipe dokumen</label>
+                <select class="form-control" id="doc_type" name="doc_type">
+                    <option value="">Ikuti XML</option>
+                    <option value="panduan">Panduan / Manual Aplikasi</option>
+                    <option value="sop">SOP (Standar Operasional Prosedur)</option>
+                </select>
+                <div class="form-hint">Pilih SOP agar dokumen masuk ke halaman SOP &amp; wajib-baca.</div>
+            </div>
         </div>
+
+        <h4 style="margin:18px 0 8px">Metadata SOP (opsional)</h4>
+        <p class="text-muted text-sm" style="margin-top:0">
+            Hanya dipakai bila tipe dokumen <strong>SOP</strong>. Nilai dapat diubah lagi di
+            <a href="<?= e(url('admin/sop.php')) ?>">Kelola SOP</a>.
+        </p>
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="sop_number">Nomor SOP</label>
+                <input type="text" class="form-control" id="sop_number" name="sop_number" placeholder="SOP/IT/001">
+            </div>
+            <div class="form-group">
+                <label for="sop_status_f">Status keberlakuan</label>
+                <select class="form-control" id="sop_status_f" name="sop_status">
+                    <option value="">Berlaku (default)</option>
+                    <?php foreach (docs_sop_statuses() as $k => $row): ?>
+                        <option value="<?= e($k) ?>"><?= e($row[0]) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="effective_date">Tanggal mulai berlaku</label>
+                <input type="date" class="form-control" id="effective_date" name="effective_date">
+            </div>
+            <div class="form-group">
+                <label for="review_date">Jadwal tinjau ulang</label>
+                <input type="date" class="form-control" id="review_date" name="review_date">
+            </div>
+        </div>
+        <label class="check-row" style="margin-bottom:16px">
+            <input type="checkbox" name="is_mandatory" value="1">
+            <span>Wajib dibaca seluruh pengguna (tampil sebagai pengingat di dashboard)</span>
+        </label>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
             <button type="submit" class="btn btn-primary">⬆ Impor Sekarang</button>
             <a href="<?= e(url('admin/docs.php')) ?>" class="btn btn-ghost">Batal</a>
-            <a href="<?= e(url('docs/contoh-xml.php')) ?>" class="btn btn-ghost" target="_blank" rel="noopener">⬇ Unduh contoh XML</a>
+            <a href="<?= e(url('docs/contoh-xml.php')) ?>" class="btn btn-ghost" target="_blank" rel="noopener">⬇ Contoh XML Panduan</a>
+            <a href="<?= e(url('docs/contoh-xml.php')) ?>?type=sop" class="btn btn-ghost" target="_blank" rel="noopener">⬇ Contoh XML SOP</a>
         </div>
     </form>
 </div>
@@ -266,6 +316,14 @@ require_once __DIR__ . '/../includes/header.php';
     &lt;audience&gt;Seluruh Pegawai&lt;/audience&gt;
     &lt;owner&gt;Tim Transformasi Digital&lt;/owner&gt;
     &lt;cover&gt;cover.png&lt;/cover&gt;
+
+    &lt;!-- Metadata SOP (opsional; isi bila dokumen ini SOP) --&gt;
+    &lt;type&gt;sop&lt;/type&gt;
+    &lt;sop_number&gt;SOP/IT/012&lt;/sop_number&gt;
+    &lt;sop_status&gt;berlaku&lt;/sop_status&gt;      &lt;!-- draf|berlaku|direvisi|dicabut --&gt;
+    &lt;effective_date&gt;2026-01-02&lt;/effective_date&gt;
+    &lt;review_date&gt;2027-01-02&lt;/review_date&gt;
+    &lt;mandatory&gt;1&lt;/mandatory&gt;
   &lt;/meta&gt;
   &lt;sections&gt;
     &lt;section number="1" level="1" title="Pengenalan"&gt;
@@ -287,6 +345,9 @@ require_once __DIR__ . '/../includes/header.php';
         <li>Isi <code>&lt;body&gt;</code> berupa HTML sederhana (CDATA). Tag yang diizinkan: p, ul/ol/li, h2–h6, table, img, a, strong, em, pre, code, blockquote, figure.</li>
         <li>Gambar dirujuk dengan nama file (<code>src="gambar-1.png"</code>); sistem otomatis mengarahkan ke folder dokumen.</li>
         <li><code>&lt;cover&gt;</code> opsional — tampil sebagai sampul di halaman baca.</li>
+        <li><code>&lt;type&gt;sop&lt;/type&gt;</code> menandai dokumen sebagai SOP sehingga muncul di halaman
+            <a href="<?= e(url('admin/sop.php')) ?>">Kelola SOP</a> dan wajib-baca pegawai.</li>
+        <li><code>&lt;sop_status&gt;</code>: <code>draf</code>, <code>berlaku</code>, <code>direvisi</code>, atau <code>dicabut</code>.</li>
     </ul>
 </div>
 <?php endif; ?>
@@ -299,7 +360,8 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="empty-state">
             <div class="empty-icon">📚</div>
             <p>Belum ada dokumentasi. Mulai dengan mengimpor XML.</p>
-            <a href="<?= e(url('admin/docs.php')) ?>?form=1" class="btn btn-primary">＋ Impor Dokumentasi</a>
+            <a href="<?= e(url('admin/sop.php')) ?>" class="btn btn-ghost">🎯 Kelola SOP</a>
+        <a href="<?= e(url('admin/docs.php')) ?>?form=1" class="btn btn-primary">＋ Impor Dokumentasi</a>
         </div>
     <?php else: ?>
     <div class="table-wrap">
@@ -323,7 +385,16 @@ require_once __DIR__ . '/../includes/header.php';
                                 <?= $d['version'] ? ' · ' . e($d['version']) : '' ?>
                             </div>
                         </td>
-                        <td class="text-sm"><?= e(docs_category_label($d['category'])) ?></td>
+                        <td class="text-sm">
+                            <?= e(docs_category_label($d['category'])) ?>
+                            <div style="margin-top:3px">
+                                <?php if (docs_is_sop($d)): ?>
+                                    <span class="badge badge-medium">🎯 SOP</span>
+                                <?php else: ?>
+                                    <span class="badge badge-open">📘 Panduan</span>
+                                <?php endif; ?>
+                            </div>
+                        </td>
                         <td class="text-sm"><?= (int)$d['sections_count'] ?> bagian<br><?= (int)$d['pdf_count'] ?> PDF</td>
                         <td class="text-sm"><?= (int)$d['views'] ?>×</td>
                         <td>

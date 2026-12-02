@@ -106,6 +106,7 @@ function docs_get_by_id($pdo, $id) {
 function docs_list($pdo, array $opts = []) {
     $q        = trim((string)($opts['q'] ?? ''));
     $category = trim((string)($opts['category'] ?? ''));
+    $type     = trim((string)($opts['type'] ?? ''));
     $published = array_key_exists('only_published', $opts) ? (bool)$opts['only_published'] : true;
     $limit    = max(0, (int)($opts['limit'] ?? 0));
 
@@ -117,6 +118,10 @@ function docs_list($pdo, array $opts = []) {
     if ($category !== '') {
         $where[] = 'd.category = ?';
         $params[] = $category;
+    }
+    if ($type === 'sop' || $type === 'panduan') {
+        $where[] = 'd.doc_type = ?';
+        $params[] = $type;
     }
     if ($q !== '') {
         $where[] = '(d.title LIKE ? OR d.subtitle LIKE ? OR d.summary LIKE ? OR d.owner LIKE ?'
@@ -426,4 +431,304 @@ function docs_download_total($pdo) {
     } catch (Throwable $e) {
         return 0;
     }
+}
+
+/* ============================================================
+ * MODUL SOP (Batch 9)
+ *
+ * SOP memakai tabel `documents` dengan doc_type = 'sop' sehingga
+ * memanfaatkan impor XML, TOC, PDF, dan statistik yang sudah ada.
+ * Tambahan khusus SOP:
+ *   - nomor SOP, status keberlakuan, tanggal berlaku, jadwal tinjau
+ *   - tanda "sudah dibaca & dipahami" per pengguna
+ * ============================================================ */
+
+/** Daftar tipe dokumen. */
+function docs_types() {
+    return [
+        'panduan' => 'Panduan / Manual Aplikasi',
+        'sop'     => 'SOP (Standar Operasional Prosedur)',
+    ];
+}
+
+/** Label tipe dokumen. */
+function docs_type_label($type) {
+    $map = docs_types();
+    return $map[$type] ?? 'Panduan';
+}
+
+/** True bila dokumen adalah SOP. */
+function docs_is_sop($doc) {
+    return is_array($doc) && (($doc['doc_type'] ?? 'panduan') === 'sop');
+}
+
+/** Status keberlakuan SOP: key => [label, kelas badge]. */
+function docs_sop_statuses() {
+    return [
+        'draf'     => ['Draf', 'badge-closed'],
+        'berlaku'  => ['Berlaku', 'badge-resolved'],
+        'direvisi' => ['Dalam Revisi', 'badge-progress'],
+        'dicabut'  => ['Dicabut', 'badge-critical'],
+    ];
+}
+
+/** Label + kelas badge status SOP. */
+function docs_sop_status($doc) {
+    $statuses = docs_sop_statuses();
+    $key = $doc['sop_status'] ?? 'berlaku';
+    $row = $statuses[$key] ?? $statuses['berlaku'];
+    return ['key' => $key, 'label' => $row[0], 'badge' => $row[1]];
+}
+
+/**
+ * Kondisi tinjau ulang SOP:
+ *   'none'    → tidak ada jadwal
+ *   'due'     → jatuh tempo ≤ 60 hari
+ *   'overdue' → sudah lewat
+ */
+function docs_sop_review_state($doc) {
+    $date = trim((string)($doc['review_date'] ?? ''));
+    if ($date === '' || $date === '0000-00-00') {
+        return ['state' => 'none', 'label' => '', 'days' => null];
+    }
+    $ts = strtotime($date);
+    if ($ts === false) {
+        return ['state' => 'none', 'label' => '', 'days' => null];
+    }
+    $days = (int)floor(($ts - strtotime(date('Y-m-d'))) / 86400);
+    if ($days < 0) {
+        return ['state' => 'overdue', 'label' => 'Tinjau ulang terlambat ' . abs($days) . ' hari', 'days' => $days];
+    }
+    if ($days <= 60) {
+        return ['state' => 'due', 'label' => 'Tinjau ulang dalam ' . $days . ' hari', 'days' => $days];
+    }
+    return ['state' => 'ok', 'label' => '', 'days' => $days];
+}
+
+/**
+ * Daftar SOP untuk pengguna.
+ * @param array $opts q, status, ack_user_id (untuk menandai sudah dibaca)
+ */
+function docs_sop_list($pdo, array $opts = []) {
+    $q      = trim((string)($opts['q'] ?? ''));
+    $status = trim((string)($opts['status'] ?? ''));
+
+    $where = ["d.doc_type = 'sop'", 'd.is_published = 1'];
+    $params = [];
+    if ($status !== '' && array_key_exists($status, docs_sop_statuses())) {
+        $where[] = 'd.sop_status = ?';
+        $params[] = $status;
+    }
+    if ($q !== '') {
+        $where[] = '(d.title LIKE ? OR d.subtitle LIKE ? OR d.summary LIKE ? OR d.sop_number LIKE ?'
+            . ' OR d.owner LIKE ? OR d.audience LIKE ?'
+            . ' OR EXISTS (SELECT 1 FROM document_sections s WHERE s.document_id = d.id AND (s.title LIKE ? OR s.body_html LIKE ?)))';
+        $like = '%' . $q . '%';
+        for ($i = 0; $i < 8; $i++) {
+            $params[] = $like;
+        }
+    }
+
+    $sql = 'SELECT d.*,'
+        . ' (SELECT COUNT(*) FROM document_sections s WHERE s.document_id = d.id) AS sections_count,'
+        . " (SELECT COUNT(*) FROM document_files f WHERE f.document_id = d.id AND f.kind = 'pdf') AS pdf_count,"
+        . ' (SELECT COUNT(*) FROM document_acknowledgements a WHERE a.document_id = d.id) AS ack_count'
+        . ' FROM documents d WHERE ' . implode(' AND ', $where)
+        . " ORDER BY (d.sop_status = 'dicabut') ASC, d.sort_order ASC, d.title ASC";
+
+    try {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('[SOP LIST] ' . $e->getMessage());
+        return [];
+    }
+
+    // Tandai apakah pengguna sudah membaca & menyetujui
+    $acked = [];
+    $userId = (int)($opts['ack_user_id'] ?? 0);
+    if ($userId > 0 && $rows) {
+        $acked = docs_ack_map($pdo, array_map(function ($r) { return (int)$r['id']; }, $rows), $userId);
+    }
+    foreach ($rows as &$row) {
+        $row['user_acked'] = isset($acked[(int)$row['id']]);
+    }
+    unset($row);
+    return $rows;
+}
+
+/** Ringkasan angka modul SOP (untuk kartu statistik). */
+function docs_sop_stats($pdo) {
+    $out = ['total' => 0, 'berlaku' => 0, 'revisi' => 0, 'dicabut' => 0, 'mandatory' => 0, 'due' => 0];
+    try {
+        $row = $pdo->query(
+            "SELECT COUNT(*) total,
+                SUM(sop_status = 'berlaku') berlaku,
+                SUM(sop_status IN ('draf','direvisi')) revisi,
+                SUM(sop_status = 'dicabut') dicabut,
+                SUM(is_mandatory = 1 AND sop_status = 'berlaku') mandatory,
+                SUM(review_date IS NOT NULL AND review_date <> '0000-00-00'
+                    AND review_date <= DATE_ADD(CURDATE(), INTERVAL 60 DAY)
+                    AND sop_status <> 'dicabut') due
+             FROM documents WHERE doc_type = 'sop' AND is_published = 1"
+        )->fetch();
+        foreach ($out as $k => $v) {
+            $out[$k] = (int)($row[$k] ?? 0);
+        }
+    } catch (Throwable $e) {
+        error_log('[SOP STATS] ' . $e->getMessage());
+    }
+    return $out;
+}
+
+/** Peta document_id => true untuk dokumen yang sudah dibaca pengguna. */
+function docs_ack_map($pdo, array $documentIds, $userId) {
+    $userId = (int)$userId;
+    if ($userId <= 0 || !$documentIds) {
+        return [];
+    }
+    $ids = array_values(array_unique(array_map('intval', $documentIds)));
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    try {
+        $stmt = $pdo->prepare('SELECT document_id FROM document_acknowledgements WHERE user_id = ? AND document_id IN (' . $in . ')');
+        $stmt->execute(array_merge([$userId], $ids));
+        $map = [];
+        foreach ($stmt->fetchAll() as $r) {
+            $map[(int)$r['document_id']] = true;
+        }
+        return $map;
+    } catch (Throwable $e) {
+        error_log('[SOP ACK MAP] ' . $e->getMessage());
+        return [];
+    }
+}
+
+/** True bila pengguna sudah menandai dokumen sebagai dibaca & dipahami. */
+function docs_ack_has($pdo, $documentId, $userId) {
+    $map = docs_ack_map($pdo, [(int)$documentId], (int)$userId);
+    return isset($map[(int)$documentId]);
+}
+
+/** Simpan tanda "sudah dibaca & dipahami". */
+function docs_ack_record($pdo, $documentId, $userId, $userName = '') {
+    $documentId = (int)$documentId;
+    $userId = (int)$userId;
+    if ($documentId <= 0 || $userId <= 0) {
+        return ['ok' => false, 'message' => 'Sesi pengguna tidak valid.'];
+    }
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO document_acknowledgements (document_id, user_id, user_name) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE user_name = VALUES(user_name)'
+        );
+        $stmt->execute([$documentId, $userId, $userName !== '' ? $userName : null]);
+        return ['ok' => true, 'message' => 'Terima kasih, tanda baca SOP Anda sudah tersimpan.'];
+    } catch (Throwable $e) {
+        error_log('[SOP ACK] ' . $e->getMessage());
+        return ['ok' => false, 'message' => 'Tanda baca gagal disimpan: ' . $e->getMessage()];
+    }
+}
+
+/** Batalkan tanda baca (mis. salah klik). */
+function docs_ack_remove($pdo, $documentId, $userId) {
+    try {
+        $pdo->prepare('DELETE FROM document_acknowledgements WHERE document_id = ? AND user_id = ?')
+            ->execute([(int)$documentId, (int)$userId]);
+        return ['ok' => true, 'message' => 'Tanda baca SOP dibatalkan.'];
+    } catch (Throwable $e) {
+        error_log('[SOP ACK DEL] ' . $e->getMessage());
+        return ['ok' => false, 'message' => 'Gagal membatalkan tanda baca.'];
+    }
+}
+
+/** Daftar pengguna yang sudah membaca sebuah SOP (untuk admin). */
+function docs_ack_users($pdo, $documentId, $limit = 200) {
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT * FROM document_acknowledgements WHERE document_id = ? ORDER BY acked_at DESC LIMIT ' . max(1, (int)$limit)
+        );
+        $stmt->execute([(int)$documentId]);
+        return $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('[SOP ACK USERS] ' . $e->getMessage());
+        return [];
+    }
+}
+
+/**
+ * Simpan metadata SOP dari form admin.
+ * Hanya kolom SOP yang diubah — isi dokumen tetap dikelola lewat impor XML.
+ */
+function docs_sop_save_meta($pdo, $documentId, array $data) {
+    $doc = docs_get_by_id($pdo, $documentId);
+    if (!$doc) {
+        return ['ok' => false, 'message' => 'Dokumen tidak ditemukan.'];
+    }
+    $type = ($data['doc_type'] ?? '') === 'sop' ? 'sop' : 'panduan';
+    $status = (string)($data['sop_status'] ?? 'berlaku');
+    if (!array_key_exists($status, docs_sop_statuses())) {
+        $status = 'berlaku';
+    }
+    $number = trim((string)($data['sop_number'] ?? ''));
+    $effective = trim((string)($data['effective_date'] ?? ''));
+    $review = trim((string)($data['review_date'] ?? ''));
+    $effective = preg_match('/^\d{4}-\d{2}-\d{2}$/', $effective) ? $effective : null;
+    $review = preg_match('/^\d{4}-\d{2}-\d{2}$/', $review) ? $review : null;
+    $mandatory = !empty($data['is_mandatory']) ? 1 : 0;
+    $prevType = (string)($doc['doc_type'] ?? 'panduan');
+
+    // Konsistensi: panduan yang dipromosikan jadi SOP langsung wajib dibaca,
+    // sedangkan SOP yang tidak lagi berlaku tidak wajib dibaca.
+    if ($type === 'sop' && $prevType !== 'sop' && empty($data['is_mandatory'])) {
+        $mandatory = 1;
+    }
+    if ($type === 'sop' && in_array($status, ['draf', 'direvisi', 'dicabut'], true) && empty($data['is_mandatory'])) {
+        $mandatory = 0;
+    }
+    if ($type !== 'sop') {
+        $mandatory = 0;
+    }
+
+    if ($type === 'sop' && $number === '') {
+        $number = 'SOP/IT/' . str_pad((string)$documentId, 3, '0', STR_PAD_LEFT);
+    }
+
+    try {
+        $pdo->prepare(
+            'UPDATE documents SET doc_type = ?, sop_number = ?, sop_status = ?, effective_date = ?, review_date = ?,
+                is_mandatory = ?, updated_at = NOW()
+             WHERE id = ?'
+        )->execute([$type, $number !== '' ? $number : null, $status, $effective, $review, $mandatory, (int)$documentId]);
+        return ['ok' => true, 'message' => 'Data SOP "' . $doc['title'] . '" diperbarui.'];
+    } catch (Throwable $e) {
+        error_log('[SOP SAVE] ' . $e->getMessage());
+        return ['ok' => false, 'message' => 'Gagal menyimpan data SOP.'];
+    }
+}
+
+/** Jumlah SOP wajib yang belum ditandai dibaca oleh pengguna. */
+function docs_sop_pending_count($pdo, $userId) {
+    $userId = (int)$userId;
+    if ($userId <= 0) {
+        return 0;
+    }
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) c FROM documents d
+             WHERE d.doc_type = 'sop' AND d.is_published = 1 AND d.is_mandatory = 1
+               AND d.sop_status = 'berlaku'
+               AND NOT EXISTS (SELECT 1 FROM document_acknowledgements a WHERE a.document_id = d.id AND a.user_id = ?)"
+        );
+        $stmt->execute([$userId]);
+        return (int)$stmt->fetch()['c'];
+    } catch (Throwable $e) {
+        error_log('[SOP PENDING] ' . $e->getMessage());
+        return 0;
+    }
+}
+
+/** Kelas badge untuk tipe dokumen (dipakai di kartu). */
+function docs_type_badge($type) {
+    return $type === 'sop' ? 'badge-waiting' : 'badge-open';
 }

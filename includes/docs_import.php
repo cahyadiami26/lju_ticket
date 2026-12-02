@@ -284,8 +284,44 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
         $owner = $pick('owner');
         $coverName = $pick('cover');
 
+        // ---- Metadata SOP (Batch 9) ----
+        // Nilai kosong berarti "jangan ubah" saat impor ulang, supaya SOP yang sudah
+        // berstatus dicabut/direvisi tidak kembali menjadi "berlaku" hanya karena
+        // XML-nya tidak mencantumkan elemen <sop_status>.
+        $rawType = strtolower($pick('type', ''));
+        $docType = $rawType === 'sop' ? 'sop' : ($rawType === 'panduan' ? 'panduan' : '');
+        $sopNumber = $pick('sop_number');
+        $rawStatus = strtolower($pick('sop_status', ''));
+        $sopStatus = array_key_exists($rawStatus, docs_sop_statuses()) ? $rawStatus : '';
+        $effectiveDate = $pick('effective_date');
+        $reviewDate = $pick('review_date');
+        $effectiveDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $effectiveDate) ? $effectiveDate : null;
+        $reviewDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $reviewDate) ? $reviewDate : null;
+        $rawMandatory = strtolower($pick('mandatory', ''));
+        $isMandatory = ($rawMandatory === '1' || $rawMandatory === 'true' || $rawMandatory === 'ya') ? 1 : 0;
+        $mandatoryGiven = $rawMandatory !== '';
+        // SOP yang tidak lagi berlaku otomatis tidak lagi wajib dibaca.
+        if ($sopStatus !== '' && in_array($sopStatus, ['draf', 'direvisi', 'dicabut'], true) && !$mandatoryGiven) {
+            $isMandatory = 0;
+            $mandatoryGiven = true;
+        }
+
         // ---------- 4. Mode & dokumen target ----------
         $existing = docs_get_by_slug($pdo, $slug, true);
+        $prevType = $existing ? (string)($existing['doc_type'] ?? 'panduan') : '';
+
+        // Default hanya untuk dokumen baru — impor ulang tidak boleh menimpa metadata
+        // yang sudah diatur admin lewat halaman Kelola SOP.
+        // (mode "new" selalu membuat baris dokumen baru, walau slug-nya dibuat unik)
+        $isNewDocument = $mode !== 'replace';
+        if ($isNewDocument) {
+            if ($docType === '') $docType = 'panduan';
+            if ($sopStatus === '') $sopStatus = 'berlaku';
+            if ($docType === 'sop' && !$mandatoryGiven && $sopStatus === 'berlaku') $isMandatory = 1;
+        } elseif ($docType === 'sop' && !$mandatoryGiven && $prevType !== 'sop' && $sopStatus !== 'dicabut') {
+            // Panduan yang dipromosikan menjadi SOP otomatis wajib dibaca.
+            $isMandatory = 1;
+        }
         $documentId = 0;
 
         if ($mode === 'replace') {
@@ -447,10 +483,18 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
         $pdo->beginTransaction();
         try {
             if ($documentId > 0) {
+                // is_published TIDAK dipaksa 1: SOP yang sengaja disembunyikan tetap tersembunyi.
                 $stmt = $pdo->prepare(
-                    'UPDATE documents SET title = ?, subtitle = ?, summary = ?, version = ?, category = ?,
-                        badge = ?, audience = ?, owner = ?, cover_image = ?, is_published = 1, updated_at = ?
-                     WHERE id = ?'
+                    "UPDATE documents SET title = ?, subtitle = ?, summary = ?, version = ?, category = ?,
+                        badge = ?, audience = ?, owner = ?, cover_image = ?,
+                        doc_type = COALESCE(NULLIF(?, ''), doc_type),
+                        sop_number = COALESCE(NULLIF(?, ''), sop_number),
+                        sop_status = COALESCE(NULLIF(?, ''), sop_status),
+                        effective_date = COALESCE(?, effective_date),
+                        review_date = COALESCE(?, review_date),
+                        is_mandatory = COALESCE(?, is_mandatory),
+                        updated_at = ?
+                     WHERE id = ?"
                 );
                 $coverFile = '';
                 foreach ($savedImages as $saved => $info) {
@@ -468,7 +512,11 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
                 if ($coverFile === '' && isset($existing['cover_image'])) {
                     $coverFile = (string)$existing['cover_image'];
                 }
-                $stmt->execute([$title, $subtitle, $summary, $version, $category, $badge, $audience, $owner, $coverFile, $now, $documentId]);
+                $stmt->execute([
+                    $title, $subtitle, $summary, $version, $category, $badge, $audience, $owner, $coverFile,
+                    $docType, $sopNumber, $sopStatus, $effectiveDate, $reviewDate,
+                    $mandatoryGiven ? $isMandatory : null, $now, $documentId,
+                ]);
 
                 // ganti isi
                 $pdo->prepare('DELETE FROM document_sections WHERE document_id = ?')->execute([$documentId]);
@@ -482,13 +530,18 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
                 }
                 $maxSort = (int)$pdo->query('SELECT COALESCE(MAX(sort_order),0) c FROM documents')->fetch()['c'];
                 $stmt = $pdo->prepare(
-                    'INSERT INTO documents (slug, title, subtitle, summary, version, category, badge, audience, owner,
-                        cover_image, is_published, sort_order, created_by, created_by_name, created_at, updated_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)'
+                    'INSERT INTO documents (slug, title, subtitle, summary, version, category, doc_type,
+                        sop_number, sop_status, effective_date, review_date, is_mandatory,
+                        badge, audience, owner, cover_image, is_published, sort_order,
+                        created_by, created_by_name, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([
-                    $slug, $title, $subtitle, $summary, $version, $category, $badge, $audience, $owner,
-                    $coverFile, $maxSort + 1, (int)($actor['id'] ?? 0) ?: null, $actor['name'] ?? null, $now, $now,
+                    $slug, $title, $subtitle, $summary, $version, $category, $docType !== '' ? $docType : 'panduan',
+                    $sopNumber !== '' ? $sopNumber : null, $sopStatus !== '' ? $sopStatus : 'berlaku',
+                    $effectiveDate, $reviewDate, $isMandatory,
+                    $badge, $audience, $owner, $coverFile, $maxSort + 1,
+                    (int)($actor['id'] ?? 0) ?: null, $actor['name'] ?? null, $now, $now,
                 ]);
                 $documentId = (int)$pdo->lastInsertId();
             }
@@ -561,7 +614,8 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
         $result['sections'] = count($sections);
         $result['images'] = count($savedImages);
         $result['pdfs'] = count($savedPdfs);
-        $result['message'] = 'Dokumen "' . $title . '" berhasil diimpor: '
+        $isSopResult = $docType === 'sop' || ($docType === '' && !empty($existing['doc_type']) && $existing['doc_type'] === 'sop');
+        $result['message'] = ($isSopResult ? 'SOP "' : 'Dokumen "') . $title . '" berhasil diimpor: '
             . count($sections) . ' bagian, ' . count($savedImages) . ' gambar, ' . count($savedPdfs) . ' PDF.'
             . ($fileError !== '' ? ' Catatan: ' . $fileError : '');
         return $result;

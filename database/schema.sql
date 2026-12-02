@@ -325,6 +325,12 @@ CREATE TABLE IF NOT EXISTS documents (
   audience       VARCHAR(120) DEFAULT NULL COMMENT 'mis. Seluruh Pegawai',
   owner          VARCHAR(120) DEFAULT NULL COMMENT 'Pemilik dokumen / unit',
   cover_image    VARCHAR(255) DEFAULT NULL COMMENT 'Nama file gambar cover di uploads/docs',
+  doc_type       VARCHAR(20)  NOT NULL DEFAULT 'panduan' COMMENT 'panduan|sop',
+  sop_number     VARCHAR(80)  DEFAULT NULL COMMENT 'Nomor SOP resmi, mis. SOP/IT/012',
+  sop_status     VARCHAR(20)  NOT NULL DEFAULT 'berlaku' COMMENT 'draf|berlaku|direvisi|dicabut',
+  effective_date DATE         DEFAULT NULL COMMENT 'Tanggal mulai berlaku',
+  review_date    DATE         DEFAULT NULL COMMENT 'Jadwal tinjau ulang',
+  is_mandatory   TINYINT(1)   NOT NULL DEFAULT 0 COMMENT 'Wajib dibaca seluruh pengguna',
   meta_json      TEXT         DEFAULT NULL COMMENT 'Metadata tambahan (JSON)',
   is_published   TINYINT(1)   NOT NULL DEFAULT 1,
   sort_order     INT          NOT NULL DEFAULT 0,
@@ -335,7 +341,8 @@ CREATE TABLE IF NOT EXISTS documents (
   updated_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_documents_slug (slug),
-  KEY idx_documents_published (is_published, sort_order)
+  KEY idx_documents_published (is_published, sort_order),
+  KEY idx_documents_type (doc_type, is_published, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Bab / bagian dokumen (urutan tampil + isi HTML bersih)
@@ -403,6 +410,19 @@ CREATE TABLE IF NOT EXISTS document_views (
   PRIMARY KEY (id),
   UNIQUE KEY uq_views_doc_date (document_id, view_date),
   CONSTRAINT fk_views_doc FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Tanda "sudah dibaca & dipahami" untuk dokumen wajib (SOP)
+CREATE TABLE IF NOT EXISTS document_acknowledgements (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  document_id INT UNSIGNED NOT NULL,
+  user_id     INT          NOT NULL,
+  user_name   VARCHAR(120) DEFAULT NULL,
+  acked_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_ack_doc_user (document_id, user_id),
+  KEY idx_ack_user (user_id),
+  CONSTRAINT fk_ack_doc FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO system_settings (setting_key, setting_value) VALUES

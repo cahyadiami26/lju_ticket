@@ -13,10 +13,15 @@ $it = is_it($pdo ?? null);
 // Jumlah dokumen terbit (badge di menu Dokumentasi)
 $docsCount = 0;
 try {
-    $docsCount = (int)$pdo->query('SELECT COUNT(*) c FROM documents WHERE is_published = 1')->fetch()['c'];
+    $docsCount = (int)$pdo->query("SELECT COUNT(*) c FROM documents WHERE is_published = 1 AND doc_type = 'panduan'")->fetch()['c'];
 } catch (Throwable $e) {
     $docsCount = 0;
 }
+
+// Badge SOP: jumlah SOP wajib yang belum ditandai dibaca pengguna ini
+$sopPending = function_exists('docs_sop_pending_count')
+    ? docs_sop_pending_count($pdo ?? null, (int)($_SESSION['user_id'] ?? 0))
+    : 0;
 
 /**
  * Struktur menu: [grup, [ [path, label, ikon, tampil, badge] … ]]
@@ -27,7 +32,8 @@ $menu = [
         'Struktur Dokumentasi',
         [
             ['dashboard.php', 'Dashboard', '▦', true, 0],
-            ['docs/index.php', 'Panduan & SOP', '📘', true, $docsCount],
+            ['docs/index.php', 'Panduan Aplikasi', '📘', true, $docsCount],
+            ['docs/sop.php', 'SOP Digital', '🎯', true, $sopPending],
             ['faq.php', 'FAQ / Knowledge Base', '❓', true, 0],
         ],
     ],
@@ -46,6 +52,7 @@ $menu = [
             ['admin/tickets.php', 'Manajemen Tiket', '⚙', $it, 0],
             ['admin/faq.php', 'Kelola FAQ', '✎', $it, 0],
             ['admin/docs.php', 'Kelola Dokumentasi', '📚', $it, 0],
+            ['admin/sop.php', 'Kelola SOP', '🎯', $it, 0],
             ['reports/sla.php', 'Laporan SLA', '⏱', $it, 0],
             ['reports/index.php', 'Laporan & Analitik', '▤', $it, 0],
             ['settings/index.php', 'Pengaturan', '⚙', $it, 0],

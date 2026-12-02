@@ -70,11 +70,24 @@ if ($it) {
 
 /* ---------------- Dokumentasi ---------------- */
 $docsStats = docs_portal_stats($pdo);
-$docsLatest = docs_list($pdo, ['limit' => 6]);
+$docsLatest = docs_list($pdo, ['limit' => 6, 'type' => 'panduan']);
 $docsPopular = docs_popular($pdo, 3);
 $portalTitle = setting($pdo, 'docs_portal_title', 'Manual Aplikasi & SOP Digital');
 $portalSub   = setting($pdo, 'docs_portal_subtitle', 'Kumpulan panduan resmi penggunaan sistem dan aplikasi operasional.');
 $downloadTotal = docs_download_total($pdo);
+
+/* ---------------- SOP wajib (Batch 9) ---------------- */
+$sopPending = docs_sop_pending_count($pdo, (int)$user['id']);
+$sopStats = docs_sop_stats($pdo);
+$sopMandatory = [];
+try {
+    $sopMandatory = docs_sop_list($pdo, ['status' => 'berlaku', 'ack_user_id' => (int)$user['id']]);
+    $sopMandatory = array_slice(array_values(array_filter($sopMandatory, function ($s) {
+        return !empty($s['is_mandatory']) && empty($s['user_acked']);
+    })), 0, 3);
+} catch (Throwable $e) {
+    error_log('[DASHBOARD SOP] ' . $e->getMessage());
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -220,18 +233,41 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <!-- ===================== SOP ===================== -->
+<?php if ($sopPending > 0): ?>
+<section class="docs-sop-banner" id="sop">
+    <div class="sop-icon" aria-hidden="true">🎯</div>
+    <div class="sop-body">
+        <div class="sop-title">
+            <span class="sop-flag">Perlu Tindakan</span>
+            <?= (int)$sopPending ?> SOP wajib belum Anda tandai dibaca
+        </div>
+        <p class="sop-text">Baca lalu tandai sebagai sudah dipahami agar kepatuhan SOP Anda tercatat.</p>
+        <div class="sop-quick">
+            <?php foreach ($sopMandatory as $sm): ?>
+                <a class="sop-quick-item" href="<?= e(url('docs/sop.php')) ?>?doc=<?= e($sm['slug']) ?>">
+                    <span class="sop-quick-num"><?= e($sm['sop_number'] ?: 'SOP') ?></span>
+                    <span class="sop-quick-title"><?= e($sm['title']) ?></span>
+                    <span class="sop-quick-go">Baca →</span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <a href="<?= e(url('docs/sop.php')) ?>" class="btn btn-outline">Buka Daftar SOP</a>
+</section>
+<?php else: ?>
 <section class="docs-sop-banner">
     <div class="sop-icon" aria-hidden="true">🎯</div>
     <div class="sop-body">
         <div class="sop-title">
             Standar Operasional Prosedur (SOP) Digital LJU
-            <span class="sop-flag">Wajib Dibaca</span>
+            <span class="sop-flag"><?= (int)$sopStats['berlaku'] ?> Berlaku</span>
         </div>
-        <p class="sop-text">Seluruh tata cara penggunaan sistem diatur dalam SOP resmi. Dilarang membagikan
-            kredensial login maupun memanfaatkan akses di luar kepentingan pekerjaan.</p>
+        <p class="sop-text">Seluruh tata cara penggunaan sistem diatur dalam SOP resmi.
+            <?= (int)$sopStats['total'] ?> SOP tersedia dan siap diunduh dalam format PDF.</p>
     </div>
-    <a href="<?= e(url('docs/index.php')) ?>?kategori=teknis" class="btn btn-outline">Unduh SOP &amp; Kebijakan</a>
+    <a href="<?= e(url('docs/sop.php')) ?>" class="btn btn-outline">Lihat SOP Digital</a>
 </section>
+<?php endif; ?>
 
 <!-- ===================== TIKET SAYA ===================== -->
 <div class="card">
