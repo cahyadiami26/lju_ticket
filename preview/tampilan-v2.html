@@ -15,7 +15,7 @@
 <body>
 <div class="layout">
     <!-- ================= SIDEBAR ================= -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <div class="sidebar-logo" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#1d3fb5">LJU</div>
             <div style="min-width:0">
@@ -56,13 +56,13 @@
     <div class="main">
         <!-- ================= TOPBAR ================= -->
         <header class="topbar">
-            <button class="btn-icon sidebar-toggle">☰</button>
+            <button class="btn-icon sidebar-toggle" id="sidebarToggle" aria-expanded="false">☰</button>
             <nav class="topbar-crumbs">
                 <a href="#">Beranda</a><span class="sep">›</span><strong>Beranda Panduan</strong>
             </nav>
-            <form class="topbar-search">
+            <form class="topbar-search" role="search">
                 <span>🔎</span>
-                <input type="search" placeholder="Cari panduan, SOP, atau fitur…">
+                <input type="search" id="topbarSearch" placeholder="Cari panduan, SOP, atau fitur…">
                 <span class="kbd">Ctrl K</span>
             </form>
             <span class="topbar-status"><span class="dot"></span> Sistem Berjalan Normal</span>
@@ -252,21 +252,22 @@
             <p class="docs-flow-sub">Di layar kecil, daftar isi menjadi drawer (tombol ☰ Daftar Isi).</p>
 
             <div class="doc-layout">
-                <aside class="doc-toc">
+                <aside class="doc-toc" id="docToc" aria-label="Daftar isi">
                     <div class="doc-toc-head">
                         <span class="doc-toc-title">Daftar Isi</span>
-                        <button class="doc-toc-close">✕</button>
+                        <button type="button" class="doc-toc-close" id="docTocClose" aria-label="Tutup daftar isi">✕</button>
                     </div>
-                    <div class="doc-toc-progress"><span style="width:34%"></span></div>
+                    <div class="doc-toc-progress"><span id="docProgress"></span></div>
                     <nav class="doc-toc-list">
-                        <a href="#" class="doc-toc-link level-1 active"><span class="doc-toc-num">1</span><span class="doc-toc-text">Pengenalan</span></a>
-                        <a href="#" class="doc-toc-link level-2"><span class="doc-toc-num">1.1</span><span class="doc-toc-text">Hak Akses Pengguna</span></a>
-                        <a href="#" class="doc-toc-link level-1"><span class="doc-toc-num">2</span><span class="doc-toc-text">Langkah Penggunaan</span></a>
-                        <a href="#" class="doc-toc-link level-2"><span class="doc-toc-num">2.1</span><span class="doc-toc-text">Membuat Tugas Baru</span></a>
-                        <a href="#" class="doc-toc-link level-1"><span class="doc-toc-num">3</span><span class="doc-toc-text">Pertanyaan Umum</span></a>
+                        <a href="#1-pengenalan" class="doc-toc-link level-1 active" data-anchor="1-pengenalan"><span class="doc-toc-num">1</span><span class="doc-toc-text">Pengenalan</span></a>
+                        <a href="#1-1-hak-akses-pengguna" class="doc-toc-link level-2" data-anchor="1-1-hak-akses-pengguna"><span class="doc-toc-num">1.1</span><span class="doc-toc-text">Hak Akses Pengguna</span></a>
+                        <a href="#2-langkah-penggunaan" class="doc-toc-link level-1" data-anchor="2-langkah-penggunaan"><span class="doc-toc-num">2</span><span class="doc-toc-text">Langkah Penggunaan</span></a>
+                        <a href="#2-1-membuat-tugas-baru" class="doc-toc-link level-2" data-anchor="2-1-membuat-tugas-baru"><span class="doc-toc-num">2.1</span><span class="doc-toc-text">Membuat Tugas Baru</span></a>
+                        <a href="#3-pertanyaan-umum" class="doc-toc-link level-1" data-anchor="3-pertanyaan-umum"><span class="doc-toc-num">3</span><span class="doc-toc-text">Pertanyaan Umum</span></a>
                     </nav>
                     <div class="doc-toc-foot"><a href="#" class="btn btn-ghost btn-sm btn-block">← Semua Panduan</a></div>
                 </aside>
+                <div class="doc-toc-backdrop" id="docTocBackdrop"></div>
 
                 <article class="doc-article">
                     <div class="doc-hero">
@@ -284,9 +285,9 @@
                                 <span>📚 5 bagian</span><span>⏱ ±6 menit baca</span><span>👁 128 kali dibaca</span><span>📄 1 PDF</span>
                             </div>
                             <div class="doc-actions">
-                                <button class="btn btn-primary">☰ Daftar Isi</button>
+                                <button type="button" class="btn btn-primary" id="docTocOpen">☰ Daftar Isi</button>
                                 <a href="#" class="btn btn-outline">⬇ Manual Lengkap Semua Modul</a>
-                                <button class="btn btn-ghost">🖨 Versi cetak</button>
+                                <button type="button" class="btn btn-ghost">🖨 Versi cetak</button>
                             </div>
                         </div>
                     </div>
@@ -307,7 +308,7 @@
                     </section>
 
                     <div class="doc-body">
-                        <section class="doc-section level-1">
+                        <section class="doc-section level-1" id="1-pengenalan" data-anchor="1-pengenalan">
                             <h2 class="doc-section-title"><span class="doc-section-num">1</span>Pengenalan</h2>
                             <div class="doc-section-content">
                                 <p><strong>Project Management System (PMS)</strong> adalah modul pengelolaan proyek internal
@@ -324,7 +325,7 @@
                                 </figure>
                             </div>
                         </section>
-                        <section class="doc-section level-2">
+                        <section class="doc-section level-2" id="1-1-hak-akses-pengguna" data-anchor="1-1-hak-akses-pengguna">
                             <h3 class="doc-section-title"><span class="doc-section-num">1.1</span>Hak Akses Pengguna</h3>
                             <div class="doc-section-content">
                                 <table>
@@ -340,10 +341,47 @@
                         </section>
                     </div>
 
+                        <section class="doc-section level-1" id="2-langkah-penggunaan" data-anchor="2-langkah-penggunaan">
+                            <h2 class="doc-section-title"><span class="doc-section-num">2</span>Langkah Penggunaan</h2>
+                            <div class="doc-section-content">
+                                <p>Ikuti urutan berikut agar pencatatan proyek konsisten dengan standar tata kelola LJU.</p>
+                                <ol>
+                                    <li>Masuk melalui SSO kantor, lalu pilih menu <strong>Proyek</strong>.</li>
+                                    <li>Klik <strong>Proyek Baru</strong> untuk membuka formulir.</li>
+                                    <li>Isi nama proyek, pemilik, tanggal mulai, dan tenggat.</li>
+                                    <li>Simpan, lalu tugaskan anggota tim pada tab <em>Anggota</em>.</li>
+                                </ol>
+                                <p class="offline-note"><strong>Catatan:</strong> tenggat yang lewat akan memicu tanda keterlambatan otomatis.</p>
+                            </div>
+                        </section>
+
+                        <section class="doc-section level-2" id="2-1-membuat-tugas-baru" data-anchor="2-1-membuat-tugas-baru">
+                            <h3 class="doc-section-title"><span class="doc-section-num">2.1</span>Membuat Tugas Baru</h3>
+                            <div class="doc-section-content">
+                                <p>Setiap tugas harus memiliki penanggung jawab dan estimasi durasi agar dapat dipantau.</p>
+                                <figure>
+                                    <div style="height:130px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(135deg,#eaf0ff,#c9d8ff)"></div>
+                                    <figcaption>Formulir input tugas baru pada modul PMS</figcaption>
+                                </figure>
+                            </div>
+                        </section>
+
+                        <section class="doc-section level-1" id="3-pertanyaan-umum" data-anchor="3-pertanyaan-umum">
+                            <h2 class="doc-section-title"><span class="doc-section-num">3</span>Pertanyaan Umum</h2>
+                            <div class="doc-section-content">
+                                <dl>
+                                    <dt>Apakah tugas bisa dipindahkan ke proyek lain?</dt>
+                                    <dd>Bisa, selama Anda memiliki peran Project Lead pada kedua proyek.</dd>
+                                    <dt>Bagaimana jika lupa tenggat?</dt>
+                                    <dd>Buka detail proyek, lalu periksa panel <em>Milestone</em> untuk melihat tanggal terdekat.</dd>
+                                </dl>
+                            </div>
+                        </section>
+
                     <footer class="doc-foot">
                         <div class="text-muted text-sm">Terakhir diperbarui 26 Nov 2026 · diunggah oleh Tim IT</div>
                         <div class="doc-foot-nav">
-                            <button class="btn btn-ghost btn-sm">🖨 Cetak halaman ini</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="docPrint">🖨 Cetak halaman ini</button>
                             <a href="#" class="btn btn-ghost btn-sm">Semua Panduan</a>
                         </div>
                     </footer>

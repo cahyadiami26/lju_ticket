@@ -57,8 +57,8 @@ INSERT INTO document_sections (document_id, anchor, number_label, title, level, 
 ON DUPLICATE KEY UPDATE title = VALUES(title), body_html = VALUES(body_html);
 
 INSERT INTO document_files (document_id, kind, file_name, file_path, mime_type, file_size, caption, sort_order) VALUES
-(1, 'image', 'cover.png', 'manual-project-management/cover.png', 'image/png', 1964, 'Sampul manual', 0),
-(1, 'image', 'gambar-1.png', 'manual-project-management/gambar-1.png', 'image/png', 3960, 'Dasbor PMS', 1),
-(1, 'image', 'gambar-2.png', 'manual-project-management/gambar-2.png', 'image/png', 3961, 'Formulir tugas', 2),
+(1, 'image', 'cover.png', 'manual-project-management/cover.png', 'image/png', 157414, 'Sampul manual', 0),
+(1, 'image', 'gambar-1.png', 'manual-project-management/gambar-1.png', 'image/png', 46400, 'Dasbor PMS', 1),
+(1, 'image', 'gambar-2.png', 'manual-project-management/gambar-2.png', 'image/png', 43543, 'Formulir tugas', 2),
 (1, 'pdf', 'manual-lengkap-pms.pdf', 'manual-project-management/manual-lengkap-pms.pdf', 'application/pdf', 2544, 'Manual Lengkap Semua Modul', 3)
 ON DUPLICATE KEY UPDATE caption = VALUES(caption);
