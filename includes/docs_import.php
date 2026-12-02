@@ -64,6 +64,86 @@ function docs_rmdir($dir) {
     @rmdir($dir);
 }
 
+/**
+ * Ubah kode error unggah PHP menjadi pesan yang bisa ditindaklanjuti admin.
+ * Kode 1 (UPLOAD_ERR_INI_SIZE) sebelumnya dilewati diam-diam sehingga lampiran
+ * besar hilang tanpa penjelasan.
+ */
+function docs_upload_error_message($code, $filename = '') {
+    $label = $filename !== '' ? '"' . $filename . '"' : 'File';
+    switch ((int)$code) {
+        case UPLOAD_ERR_INI_SIZE:
+            $ini = ini_get('upload_max_filesize');
+            return $label . ' melebihi batas upload_max_filesize server (' . ($ini !== false && $ini !== '' ? $ini : '?')
+                . '). Perkecil file atau naikkan batasnya di PHP/Apache.';
+        case UPLOAD_ERR_FORM_SIZE:
+            return $label . ' melebihi batas MAX_FILE_SIZE pada formulir.';
+        case UPLOAD_ERR_PARTIAL:
+            return $label . ' hanya terunggah sebagian. Ulangi unggahan (jaringan terputus).';
+        case UPLOAD_ERR_NO_FILE:
+            return '';
+        case UPLOAD_ERR_NO_TMP_DIR:
+            return $label . ' gagal diproses: folder sementara PHP (upload_tmp_dir) tidak ada. Hubungi penyedia hosting.';
+        case UPLOAD_ERR_CANT_WRITE:
+            return $label . ' gagal disimpan ke disk server (izin tulis folder sementara). Hubungi penyedia hosting.';
+        case UPLOAD_ERR_EXTENSION:
+            return $label . ' dihentikan oleh ekstensi PHP di server. Hubungi penyedia hosting.';
+        default:
+            return $label . ' gagal diunggah (kode error ' . (int)$code . ').';
+    }
+}
+
+/** Ubah "25M" / "512K" / "-1" dari php.ini menjadi jumlah byte. */
+function docs_ini_bytes($value) {
+    $value = trim((string)$value);
+    if ($value === '' || $value === '-1') {
+        return -1; // tanpa batas
+    }
+    $unit = strtolower(substr($value, -1));
+    $num = (float)$value;
+    switch ($unit) {
+        case 'g': $num *= 1024 * 1024 * 1024; break;
+        case 'm': $num *= 1024 * 1024; break;
+        case 'k': $num *= 1024; break;
+    }
+    return (int)$num;
+}
+
+/**
+ * Batas efektif satu berkas: nilai terkecil antara konstanta aplikasi dan php.ini.
+ * Dipakai untuk menampilkan angka jujur di formulir impor.
+ */
+function docs_effective_limit($appConstant, $iniKey) {
+    $app = defined($appConstant) ? (int)constant($appConstant) : 0;
+    $ini = docs_ini_bytes(ini_get($iniKey));
+    if ($ini < 0) {
+        return $app;
+    }
+    if ($app <= 0) {
+        return $ini;
+    }
+    return min($app, $ini);
+}
+
+/**
+ * Deteksi formulir yang isinya melebihi post_max_size.
+ *
+ * Bila total POST melampaui post_max_size, PHP mengosongkan $_POST DAN $_FILES,
+ * sehingga pemeriksaan CSRF gagal dan pesan yang muncul menyesatkan
+ * ("Token keamanan tidak valid") padahal masalahnya ukuran unggahan.
+ */
+function docs_post_overflow() {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        return false;
+    }
+    $max = docs_ini_bytes(ini_get('post_max_size'));
+    if ($max <= 0) {
+        return false; // tanpa batas
+    }
+    $len = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    return $len > 0 && $len > $max && empty($_POST) && empty($_FILES);
+}
+
 /** Cari file di dalam folder (rekursif) berdasarkan nama dasar. */
 function docs_find_file($dir, $name) {
     $name = basename((string)$name);
@@ -82,13 +162,23 @@ function docs_find_file($dir, $name) {
     return null;
 }
 
-/** Periksa tanda tangan berkas PDF asli (%PDF-). */
+/**
+ * Periksa tanda tangan berkas PDF.
+ *
+ * Spesifikasi PDF mengizinkan header %PDF- berada di suatu tempat pada
+ * 1024 byte pertama (beberapa generator menambahkan BOM atau spasi di depan).
+ * Versi lama hanya membaca 5 byte pertama sehingga PDF VALID bisa ditolak
+ * dengan pesan "bukan PDF yang valid".
+ */
 function docs_pdf_signature($path) {
     $fh = @fopen($path, 'rb');
     if (!$fh) return false;
-    $head = fread($fh, 5);
+    $head = fread($fh, 1024);
     fclose($fh);
-    return $head === '%PDF-' ? true : false;
+    if ($head === false || $head === '') return false;
+    // buang BOM UTF-8 bila ada
+    $head = preg_replace('/^\xEF\xBB\xBF/', '', $head);
+    return strpos($head, '%PDF-') !== false;
 }
 
 /** Simpan satu file ke folder dokumen; kembalikan nama file final. */
@@ -167,7 +257,8 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
         return $result;
     }
     if (!empty($xmlUpload['error']) && $xmlUpload['error'] !== UPLOAD_ERR_OK) {
-        $result['message'] = 'Unggahan XML gagal (kode ' . (int)$xmlUpload['error'] . '). Periksa batas upload server.';
+        $result['message'] = 'Unggahan paket gagal: '
+            . docs_upload_error_message($xmlUpload['error'], (string)($xmlUpload['name'] ?? 'Paket'));
         return $result;
     }
     $sourceName = $xmlUpload['name'] ?? 'document.xml';
@@ -359,30 +450,46 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
         $savedPdfs = [];
         $fileError = '';
 
+        // Lampiran yang gagal TIDAK boleh dilewati diam-diam — admin harus tahu
+        // berkas mana yang tidak masuk beserta alasannya.
+        $skipped = [];
+
         // dari ZIP
         if ($extractDir !== null) {
             $iterator = new RecursiveIteratorIterator(
                 new RecursiveDirectoryIterator($extractDir, FilesystemIterator::SKIP_DOTS)
             );
+            $zipMaxPdf = docs_effective_limit('DOCS_MAX_PDF_SIZE', 'upload_max_filesize');
+            $zipMaxImage = docs_effective_limit('DOCS_MAX_IMAGE_SIZE', 'upload_max_filesize');
             foreach ($iterator as $file) {
                 if (!$file->isFile()) continue;
                 $ext = strtolower($file->getExtension());
+                $size = (int)$file->getSize();
                 if (in_array($ext, ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'], true)) {
+                    if ($zipMaxImage > 0 && $size > $zipMaxImage) {
+                        $skipped[] = 'Gambar "' . $file->getFilename() . '" (' . docs_format_size($size)
+                            . ') di dalam ZIP melebihi batas ' . docs_format_size($zipMaxImage) . '.';
+                        continue;
+                    }
                     $name = docs_store_file($file->getPathname(), $targetDir, $file->getFilename(),
                         ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'], $fileError);
-                    if ($name) $savedImages[$name] = ['orig' => $file->getFilename(), 'size' => $file->getSize()];
+                    if ($name) $savedImages[$name] = ['orig' => $file->getFilename(), 'size' => $size];
                 } elseif ($ext === 'pdf') {
+                    if ($zipMaxPdf > 0 && $size > $zipMaxPdf) {
+                        $skipped[] = 'PDF "' . $file->getFilename() . '" (' . docs_format_size($size)
+                            . ') di dalam ZIP melebihi batas ' . docs_format_size($zipMaxPdf) . '.';
+                        continue;
+                    }
                     if (docs_pdf_signature($file->getPathname()) === false) {
+                        $skipped[] = 'PDF "' . $file->getFilename() . '" di dalam ZIP tidak valid (bukan berkas %PDF-).';
                         continue;
                     }
                     $name = docs_store_file($file->getPathname(), $targetDir, $file->getFilename(), ['pdf'], $fileError);
-                    if ($name) $savedPdfs[$name] = ['orig' => $file->getFilename(), 'size' => $file->getSize(), 'caption' => ''];
+                    if ($name) $savedPdfs[$name] = ['orig' => $file->getFilename(), 'size' => $size, 'caption' => ''];
                 }
             }
         }
-
-        // dari input form (multiple)
-        $handleMulti = function ($uploads, $kind) use ($targetDir, &$savedImages, &$savedPdfs, &$fileError) {
+        $handleMulti = function ($uploads, $kind) use ($targetDir, &$savedImages, &$savedPdfs, &$fileError, &$skipped) {
             if (empty($uploads) || empty($uploads['name'])) {
                 return;
             }
@@ -391,26 +498,42 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
             $errs  = (array)($uploads['error'] ?? []);
             $sizes = (array)($uploads['size'] ?? []);
             foreach ($names as $i => $origName) {
-                if (($errs[$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
+                $errCode = (int)($errs[$i] ?? UPLOAD_ERR_NO_FILE);
+                if ($errCode === UPLOAD_ERR_NO_FILE) {
+                    continue; // memang tidak memilih berkas
+                }
+                if ($errCode !== UPLOAD_ERR_OK) {
+                    // Sebelumnya: `continue;` tanpa pesan → PDF 5 MB hilang tanpa sebab jelas.
+                    $skipped[] = docs_upload_error_message($errCode, (string)$origName);
+                    continue;
+                }
                 $tmp = $tmps[$i] ?? '';
-                if ($tmp === '' || !is_uploaded_file($tmp)) continue;
+                if ($tmp === '' || !is_uploaded_file($tmp)) {
+                    $skipped[] = '"' . $origName . '" gagal dibaca dari folder sementara server.';
+                    continue;
+                }
                 $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
                 if ($kind === 'image') {
-                    $max = defined('DOCS_MAX_IMAGE_SIZE') ? DOCS_MAX_IMAGE_SIZE : 5 * 1024 * 1024;
-                    if ((int)($sizes[$i] ?? 0) > $max) {
-                        $fileError = 'Gambar ' . $origName . ' melebihi ' . docs_format_size($max) . '.';
+                    // Batas efektif: konstanta aplikasi DAN upload_max_filesize PHP.
+                    $max = docs_effective_limit('DOCS_MAX_IMAGE_SIZE', 'upload_max_filesize');
+                    if ($max > 0 && (int)($sizes[$i] ?? 0) > $max) {
+                        $skipped[] = 'Gambar "' . $origName . '" (' . docs_format_size((int)($sizes[$i] ?? 0))
+                            . ') melebihi batas ' . docs_format_size($max) . '.';
                         continue;
                     }
                     $name = docs_store_file($tmp, $targetDir, $origName, ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'], $fileError);
                     if ($name) $savedImages[$name] = ['orig' => $origName, 'size' => (int)($sizes[$i] ?? 0)];
                 } else {
-                    $max = defined('DOCS_MAX_PDF_SIZE') ? DOCS_MAX_PDF_SIZE : 25 * 1024 * 1024;
-                    if ((int)($sizes[$i] ?? 0) > $max) {
-                        $fileError = 'PDF ' . $origName . ' melebihi ' . docs_format_size($max) . '.';
+                    // Batas efektif: konstanta aplikasi DAN upload_max_filesize PHP.
+                    $max = docs_effective_limit('DOCS_MAX_PDF_SIZE', 'upload_max_filesize');
+                    if ($max > 0 && (int)($sizes[$i] ?? 0) > $max) {
+                        $skipped[] = 'PDF "' . $origName . '" (' . docs_format_size((int)($sizes[$i] ?? 0))
+                            . ') melebihi batas ' . docs_format_size($max) . '.';
                         continue;
                     }
                     if (docs_pdf_signature($tmp) === false) {
-                        $fileError = 'File ' . $origName . ' bukan PDF yang valid.';
+                        $skipped[] = 'File "' . $origName . '" bukan PDF yang valid (tanda tangan %PDF- tidak ditemukan).'
+                            . ' Bila file berasal dari Google Drive/OneDrive, unduh ulang sebagai PDF asli.';
                         continue;
                     }
                     $name = docs_store_file($tmp, $targetDir, $origName, ['pdf'], $fileError);
@@ -597,7 +720,7 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
             )->execute([
                 $documentId, $sourceName, $mode === 'replace' ? 'replace' : 'new',
                 count($sections), count($savedImages), count($savedPdfs), 'success',
-                $fileError !== '' ? $fileError : null,
+                trim(implode(' ', array_filter([$fileError, implode(' ', $skipped)]))) ?: null,
                 (int)($actor['id'] ?? 0) ?: null, $actor['name'] ?? null,
             ]);
 
@@ -614,10 +737,14 @@ function docs_import($pdo, $xmlUpload, $imageUploads, $pdfUploads, array $meta, 
         $result['sections'] = count($sections);
         $result['images'] = count($savedImages);
         $result['pdfs'] = count($savedPdfs);
+        $result['skipped'] = $skipped;
         $isSopResult = $docType === 'sop' || ($docType === '' && !empty($existing['doc_type']) && $existing['doc_type'] === 'sop');
         $result['message'] = ($isSopResult ? 'SOP "' : 'Dokumen "') . $title . '" berhasil diimpor: '
             . count($sections) . ' bagian, ' . count($savedImages) . ' gambar, ' . count($savedPdfs) . ' PDF.'
             . ($fileError !== '' ? ' Catatan: ' . $fileError : '');
+        if ($skipped) {
+            $result['message'] .= ' ' . count($skipped) . ' berkas DILEWATI: ' . implode(' ', $skipped);
+        }
         return $result;
     } catch (Throwable $e) {
         error_log('[DOCS IMPORT] ' . $e->getMessage());

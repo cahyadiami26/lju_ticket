@@ -30,11 +30,19 @@ RedirectMatch 403 ^/docs/paket(/|$)
     Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-# --- Upload size (sesuaikan dengan konfigurasi PHP server) ---
-<IfModule mod_php.c>
-    php_value upload_max_filesize 10M
-    php_value post_max_size 12M
-</IfModule>
+# --- Batas unggah ---------------------------------------------------------
+# CATATAN: blok ini sebelumnya memaksa 10M/12M. Bila hosting sudah mengizinkan
+# 25M di php.ini, nilai di sini justru MENURUNKAN batas (php_value di .htaccess
+# menimpa php.ini). Karena itu baris pemaksa tersebut dihapus — atur batas di
+# php.ini / panel hosting. Nilai di bawah hanya dipakai bila mod_php aktif dan
+# Anda memang ingin membatasi lebih kecil dari php.ini.
+# <IfModule mod_php.c>
+#     php_value upload_max_filesize 25M
+#     php_value post_max_size 30M
+# </IfModule>
+#
+# Untuk PHP-FPM/FastCGI, .htaccess tidak berpengaruh; gunakan .user.ini atau
+# panel hosting. Lihat berkas .user.ini.example di root aplikasi.
 
 # --- Cegah listing & akses file tersembunyi ---
 <FilesMatch "^\.">

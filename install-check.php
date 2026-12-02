@@ -68,6 +68,33 @@ function row($label, $status, $detail) {
         . '<span class="install-sub">' . $detail . '</span></li>';
 }
 
+/** Ubah nilai php.ini ("25M") menjadi byte; -1 = tanpa batas. */
+function upload_limit_bytes($value) {
+    $value = trim((string)$value);
+    if ($value === '' || $value === '-1') return -1;
+    $unit = strtolower(substr($value, -1));
+    $num = (float)$value;
+    if ($unit === 'g') $num *= 1024 * 1024 * 1024;
+    elseif ($unit === 'm') $num *= 1024 * 1024;
+    elseif ($unit === 'k') $num *= 1024;
+    return (int)$num;
+}
+
+/** Nilai terkecil antara batas aplikasi dan batas server (abaikan yang tak terbatas). */
+function min_limit($appBytes, $serverBytes) {
+    if ($serverBytes < 0) return $appBytes;
+    if ($appBytes <= 0) return $serverBytes;
+    return min($appBytes, $serverBytes);
+}
+
+/** Format byte menjadi "25 MB". */
+function format_bytes($bytes) {
+    if ($bytes < 0) return 'tanpa batas';
+    if ($bytes >= 1024 * 1024) return round($bytes / 1048576, 1) . ' MB';
+    if ($bytes >= 1024) return round($bytes / 1024, 1) . ' KB';
+    return $bytes . ' B';
+}
+
 function section($title, $callable) {
     ob_start();
     echo '<ul>';
@@ -88,7 +115,50 @@ section('PHP & Ekstensi', function () {
             $has ? 'tersedia (' . $need . ')' : 'TIDAK ADA — dibutuhkan untuk ' . $need);
     }
     row('output_buffering', 'ok', ini_get('output_buffering') ?: '0');
-    row('upload_max_filesize / post_max_size', 'ok', ini_get('upload_max_filesize') . ' / ' . ini_get('post_max_size'));
+    // ---- Batas unggah: bandingkan php.ini dengan batas aplikasi ----
+    $upIni  = ini_get('upload_max_filesize');
+    $postIni = ini_get('post_max_size');
+    $upBytes   = upload_limit_bytes($upIni);
+    $postBytes = upload_limit_bytes($postIni);
+    $needPdf   = defined('DOCS_MAX_PDF_SIZE') ? DOCS_MAX_PDF_SIZE : 25 * 1024 * 1024;
+    $needImage = defined('DOCS_MAX_IMAGE_SIZE') ? DOCS_MAX_IMAGE_SIZE : 5 * 1024 * 1024;
+
+    // upload_max_filesize menentukan berkas TERBESAR yang bisa masuk
+    if ($upBytes < 0 || $upBytes >= $needPdf) {
+        row('upload_max_filesize', 'ok', $upIni . ' — cukup untuk PDF ' . format_bytes($needPdf));
+    } else {
+        row('upload_max_filesize', 'warn',
+            $upIni . ' — KURANG dari batas aplikasi ' . format_bytes($needPdf)
+            . '. Naikkan di php.ini/.user.ini atau turunkan DOCS_MAX_PDF_SIZE.');
+    }
+
+    // post_max_size harus > upload_max_filesize karena ZIP + lampiran dikirim satu POST
+    if ($postBytes < 0) {
+        row('post_max_size', 'ok', $postIni . ' — tanpa batas');
+    } elseif ($upBytes > 0 && $postBytes <= $upBytes) {
+        row('post_max_size', 'warn',
+            $postIni . ' — sebaiknya > upload_max_filesize (' . $upIni . ').'
+            . ' Bila mengunggah ZIP + PDF sekaligus, naikkan minimal 2× (mis. 40M).');
+    } else {
+        row('post_max_size', 'ok', $postIni);
+    }
+
+    $pdfOk = ($upBytes < 0) || ($upBytes >= $needPdf);
+    row('Batas PDF dokumentasi', $pdfOk ? 'ok' : 'warn',
+        'Efektif ' . format_bytes(min_limit($needPdf, $upBytes))
+        . ' (aplikasi ' . format_bytes($needPdf) . ', server ' . ($upBytes < 0 ? 'tanpa batas' : format_bytes($upBytes)) . ')');
+
+    $imgOk = ($upBytes < 0) || ($upBytes >= $needImage);
+    row('Batas gambar dokumentasi', $imgOk ? 'ok' : 'warn',
+        'Efektif ' . format_bytes(min_limit($needImage, $upBytes)));
+
+    // max_file_uploads membatasi jumlah lampiran per kiriman (default PHP hanya 20)
+    $maxFiles = (int)ini_get('max_file_uploads');
+    row('max_file_uploads', ($maxFiles > 0 && $maxFiles < 20) ? 'warn' : 'ok',
+        $maxFiles > 0 ? $maxFiles . ' berkas per kiriman' : 'tanpa batas');
+
+    row('Tempat sementara unggahan', (($tmpDir = ini_get('upload_tmp_dir')) || is_dir(sys_get_temp_dir())) ? 'ok' : 'warn',
+        $tmpDir ?: sys_get_temp_dir());
     row('Timezone server', 'ok', date_default_timezone_get() . ' — ' . date('d M Y H:i'));
 });
 

@@ -333,6 +333,15 @@ Panduan. Seluruh komponen lama (tiket, jaringan, laporan, FAQ, pengaturan) otoma
 ---
 ## Changelog
 
+### Perbaikan — Unggah PDF dokumentasi ditolak (2026-11-26)
+- **Akar masalah 1:** `.htaccess` memaksa `php_value upload_max_filesize 10M` / `post_max_size 12M`, menimpa php.ini 25 MB di hosting. Blok pemaksa dihapus dan diganti komentar + contoh `.user.ini.example`.
+- **Akar masalah 2:** `docs_import()` melewati lampiran dengan `continue` saat `$_FILES['error']` bukan `OK` (mis. `UPLOAD_ERR_INI_SIZE`), sehingga PDF 5 MB “hilang” tanpa pesan apa pun. Kini setiap berkas yang ditolak dicatat dan dilaporkan.
+- **Akar masalah 3:** pesan “Token keamanan tidak valid” muncul saat total POST melampaui `post_max_size` (PHP mengosongkan `$_POST`/`$_FILES`). Ditambahkan `docs_post_overflow()`.
+- `includes/docs_import.php`: helper baru `docs_upload_error_message()`, `docs_ini_bytes()`, `docs_effective_limit()`, `docs_post_overflow()`; batas per berkas kini `min(konstanta aplikasi, upload_max_filesize)`; PDF di dalam ZIP juga dicek ukuran & tanda tangannya (sebelumnya di-skip diam-diam).
+- `admin/docs.php`: panel **Batas unggah server** (upload/post/zip) + peringatan bila `post_max_size` lebih kecil dari batas PDF; daftar berkas yang gagal diunggah beserta alasannya; angka di formulir memakai batas efektif, bukan angka konstanta.
+- `install-check.php`: baris diagnostik `upload_max_filesize`, `post_max_size`, `Batas PDF dokumentasi`, `Batas gambar dokumentasi`, `max_file_uploads`, folder sementara + helper `upload_limit_bytes()`, `min_limit()`, `format_bytes()`.
+- `README.md`: bagian **Gagal mengunggah PDF besar** dan penjelasan batas efektif.
+
 ### Batch 9 — Modul SOP (2026-11-26)
 - `database/migration_batch9.sql`: migrasi idempoten (stored procedure sementara) untuk kolom SOP pada `documents` — `doc_type`, `sop_number`, `sop_status`, `effective_date`, `review_date`, `is_mandatory` — plus indeks `idx_documents_type` dan tabel `document_acknowledgements`.
 - `database/schema.sql`: kolom SOP + tabel `document_acknowledgements` (total 19 tabel), aman untuk instalasi baru.
@@ -516,7 +525,12 @@ Template siap pakai bisa diunduh dari halaman impor: tombol **Contoh XML Panduan
 | `<review_date>` | Jadwal tinjau ulang; sistem menandai SOP yang mendekati (≤ 60 hari) atau melewati jadwal. |
 | Mode **Ganti isi dokumen** | Slug tetap dipertahankan agar tautan lama tidak rusak. Metadata SOP lama tidak dihapus bila elemennya dikosongkan. |
 
-Batas ukuran (dapat diubah di `config/config.php`): paket XML/ZIP 20 MB, satu PDF 25 MB, satu gambar 5 MB.
+**Batas ukuran** (default di `includes/constants.php`, boleh di-*override* dari `config/config.php`):
+paket XML/ZIP **20 MB**, satu PDF **25 MB**, satu gambar **5 MB**.
+
+Batas **efektif** = nilai terkecil antara konstanta aplikasi dan `upload_max_filesize` pada php.ini.
+Formulir impor menampilkan angka efektif ini, dan `install-check.php` membandingkan keduanya.
+Bila ingin PDF lebih besar, naikkan konstanta **dan** `upload_max_filesize`/`post_max_size`.
 
 ---
 
@@ -544,6 +558,24 @@ Migrasi belum dijalankan. Cek bagian *Migrasi database* dan jalankan `migration_
 `migration_batch5.sql`, `migration_batch8.sql` berurutan (Batch 7/MikroTik tidak dipakai lagi). `install-check.php` menampilkan daftar tabel
 dan kolom yang masih kurang beserta batch asalnya.
 
+### Gagal mengunggah PDF besar (mis. 5 MB) padahal php.ini 25 MB
+Penyebab paling sering: `php_value` di `.htaccess` **menimpa** php.ini. Versi lama repo ini memaksa
+`upload_max_filesize 10M` / `post_max_size 12M`, sehingga batas 25 MB di hosting tidak pernah berlaku.
+
+Perbaikan yang sudah diterapkan:
+1. Blok pemaksa di `.htaccess` dihapus (sekarang hanya berupa komentar).
+2. Tersedia `.user.ini.example` (untuk PHP-FPM/LiteSpeed) — salin menjadi `.user.ini` lalu sesuaikan.
+3. `install-check.php` menampilkan **batas efektif** PDF/gambar, `upload_max_filesize`, `post_max_size`,
+   `max_file_uploads`, dan folder sementara.
+4. Lampiran yang ditolak server **tidak lagi dilewati diam-diam** — muncul daftar berkas + alasannya.
+5. Total unggahan yang melebihi `post_max_size` kini dilaporkan sebagai masalah ukuran,
+   bukan "Token keamanan tidak valid".
+
+Langkah periksa di server:
+1. Buka `/install-check.php`, lihat baris `upload_max_filesize`, `post_max_size`, dan `Batas PDF dokumentasi`.
+2. Bila `upload_max_filesize` masih kecil → atur di `.user.ini` (PHP-FPM) atau panel hosting.
+3. `post_max_size` sebaiknya ≥ 2× `upload_max_filesize` karena ZIP + lampiran dikirim satu POST.
+
 ### `Undefined constant` setelah update kode
 `config/config.php` di server lebih lama dari `config/config.example.php`. `includes/constants.php`
 sudah mengisi default untuk konstanta yang belum ada, tetapi bila konstanta **database** yang hilang
@@ -556,7 +588,11 @@ lengkapi dari `config/config.example.php`.
 | `Ekstensi PHP zip tidak tersedia` | Paket `.zip` butuh ekstensi `zip`. Unggah `document.xml` + gambar/PDF terpisah, atau aktifkan ekstensi `zip` di server. |
 | `Folder dokumentasi tidak dapat dibuat/ditulis` | `mkdir -p uploads/docs && chmod 755 uploads/docs` (pemilik = user web server). |
 | `XML tidak valid: …` | Pastikan root `<document>` dan file disimpan UTF-8 tanpa BOM ganda. Bandingkan dengan contoh XML. |
-| `File xxx bukan PDF yang valid` | File tidak diawali `%PDF-` (mungkin masih `.doc` yang di-rename). |
+| `File xxx bukan PDF yang valid` | File tidak diawali `%PDF-` (mungkin `.doc` yang di-rename, atau unduhan Google Drive/OneDrive yang belum jadi PDF asli). |
+| `PDF "…" (5 MB) melebihi batas …` | Ukuran berkas melampaui batas efektif. Cek `upload_max_filesize` di `install-check.php`. |
+| `N berkas tidak terunggah: …` | Sebagian lampiran ditolak server. Pesan menyebut berkas & alasannya; unggah ulang berkas itu saja. |
+| `Total unggahan melebihi batas post_max_size` | Paket ZIP + lampiran melebihi `post_max_size`. Unggah terpisah, atau naikkan `post_max_size` (idealnya ≥ 2× `upload_max_filesize`). |
+| Muncul `Token keamanan tidak valid` saat unggah besar | Sebelumnya ini gejala `post_max_size` terlampaui (PHP mengosongkan `$_POST`). Kini dideteksi dan dilaporkan dengan pesan yang benar. |
 | `Dokumen tidak memiliki <section>` | Setiap `<section>` wajib punya atribut `title` dan minimal satu `<body>`. |
 | `Ukuran paket melebihi batas` | Naikkan `DOCS_MAX_XML_SIZE` / `DOCS_MAX_PDF_SIZE` di `config/config.php`, atau sesuaikan `upload_max_filesize`. |
 

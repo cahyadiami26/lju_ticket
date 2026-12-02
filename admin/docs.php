@@ -23,8 +23,23 @@ $err = '';
 $importResult = null;
 $showForm = isset($_GET['form']) || ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'import');
 
+/* ---------------- Batas unggah efektif ---------------- */
+// Angka di formulir harus jujur: konstanta aplikasi bisa lebih besar dari php.ini.
+$maxPdf   = docs_effective_limit('DOCS_MAX_PDF_SIZE', 'upload_max_filesize');
+$maxImage = docs_effective_limit('DOCS_MAX_IMAGE_SIZE', 'upload_max_filesize');
+$maxXml   = docs_effective_limit('DOCS_MAX_XML_SIZE', 'upload_max_filesize');
+$postMax  = docs_ini_bytes(ini_get('post_max_size'));
+$iniUpload = ini_get('upload_max_filesize');
+$limitTight = $postMax > 0 && $maxPdf > 0 && $postMax < $maxPdf;
+
 /* ---------------- Aksi POST ---------------- */
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (docs_post_overflow()) {
+    // PHP mengosongkan $_POST & $_FILES bila total kiriman > post_max_size.
+    // Tanpa deteksi ini admin melihat "Token keamanan tidak valid" yang menyesatkan.
+    $showForm = true;
+    $err = 'Total unggahan melebihi batas post_max_size server (' . ini_get('post_max_size') . ').'
+        . ' Unggah paket XML/ZIP dan lampiran PDF secara terpisah, atau minta hosting menaikkan post_max_size.';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
     if (!csrf_check()) {
@@ -146,6 +161,19 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php if ($msg !== ''): ?><div class="alert alert-success"><?= e($msg) ?></div><?php endif; ?>
 <?php if ($err !== ''): ?><div class="alert alert-error"><?= e($err) ?></div><?php endif; ?>
+<?php if (!empty($importResult['skipped'])): ?>
+    <div class="alert alert-warn">
+        <strong><?= count($importResult['skipped']) ?> berkas tidak terunggah:</strong>
+        <ul style="margin:8px 0 0;padding-left:18px">
+            <?php foreach ($importResult['skipped'] as $skipMsg): ?>
+                <li><?= e($skipMsg) ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <div class="text-sm" style="margin-top:8px">
+            Perkecil berkasnya, atau naikkan <code>upload_max_filesize</code> / <code>post_max_size</code> di hosting.
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="stats-grid">
     <div class="stat-card"><div class="stat-label">Panduan Terbit</div><div class="stat-value"><?= count($allPublished) ?></div></div>
@@ -160,6 +188,21 @@ require_once __DIR__ . '/../includes/header.php';
         <h3 class="card-title mb-0">Impor Dokumentasi (XML / ZIP)</h3>
         <a href="#panduan-xml" class="text-sm">Lihat format XML ↓</a>
     </div>
+
+    <div class="alert alert-info" style="margin-bottom:12px">
+        <strong>Batas unggah server:</strong> maks per berkas <strong><?= e(docs_format_size($iniUpload === false ? 0 : docs_ini_bytes($iniUpload))) ?></strong>
+        (<code>upload_max_filesize</code>), total per kiriman <strong><?= e(docs_format_size($postMax > 0 ? $postMax : 0)) ?></strong>
+        (<code>post_max_size</code>). Modul <code>zip</code>:
+        <strong><?= class_exists('ZipArchive') ? 'tersedia' : 'TIDAK tersedia — unggah XML & lampiran terpisah' ?></strong>.
+    </div>
+    <?php if ($limitTight): ?>
+        <div class="alert alert-warn" style="margin-bottom:12px">
+            <strong>Perhatian:</strong> batas PDF saat ini <strong><?= e(docs_format_size($maxPdf)) ?></strong>, tetapi
+            <code>post_max_size</code> hanya <strong><?= e(docs_format_size($postMax)) ?></strong>.
+            Bila paket ZIP + PDF dikirim bersamaan, unggahan akan gagal.
+            Unggah PDF lewat kolom lampiran terpisah, atau minta hosting menaikkan <code>post_max_size</code>.
+        </div>
+    <?php endif; ?>
 
     <div class="alert alert-info" style="margin-bottom:16px">
         <strong>Dua cara unggah:</strong>
@@ -177,17 +220,17 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="form-group">
                 <label for="xml">1. Paket XML / ZIP <span class="req">*</span></label>
                 <input type="file" class="form-control" id="xml" name="xml" accept=".xml,.zip" required>
-                <div class="text-muted text-sm">Maks <?= e(docs_format_size(defined('DOCS_MAX_XML_SIZE') ? DOCS_MAX_XML_SIZE : 20971520)) ?>.</div>
+                <div class="text-muted text-sm">Maks <?= e(docs_format_size($maxXml)) ?> per paket.</div>
             </div>
             <div class="form-group">
                 <label for="images">2. Gambar pendukung (boleh banyak)</label>
                 <input type="file" class="form-control" id="images" name="images[]" accept=".png,.jpg,.jpeg,.gif,.webp,.svg" multiple>
-                <div class="text-muted text-sm">Nama file harus sama dengan yang dirujuk di XML.</div>
+                <div class="text-muted text-sm">Nama file harus sama dengan yang dirujuk di XML. Maks <?= e(docs_format_size($maxImage)) ?> per gambar.</div>
             </div>
             <div class="form-group">
                 <label for="pdfs">3. File PDF manual (boleh banyak)</label>
                 <input type="file" class="form-control" id="pdfs" name="pdfs[]" accept=".pdf" multiple>
-                <div class="text-muted text-sm">Bisa diunduh pengguna dari portal dokumentasi.</div>
+                <div class="text-muted text-sm">Maks <?= e(docs_format_size($maxPdf)) ?> per PDF. Bisa diunduh pengguna dari portal dokumentasi.</div>
             </div>
             <div class="form-group">
                 <label>Mode impor</label>

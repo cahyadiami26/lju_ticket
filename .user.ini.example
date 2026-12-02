@@ -1,0 +1,18 @@
+; ============================================================
+; Contoh konfigurasi batas unggah (PHP-FPM / CGI / LiteSpeed).
+; Salin menjadi `.user.ini` di root aplikasi bila hosting Anda
+; mendukung .user.ini. Untuk Apache mod_php, gunakan .htaccess.
+;
+; Setelah mengubah, cek hasilnya di /install-check.php bagian
+; "upload_max_filesize / post_max_size".
+;
+; Catatan: nilai post_max_size harus LEBIH BESAR dari upload_max_filesize,
+; karena paket ZIP + beberapa lampiran dikirim dalam satu POST.
+; ============================================================
+
+upload_max_filesize = 25M
+post_max_size = 40M
+max_file_uploads = 30
+max_execution_time = 300
+max_input_time = 300
+memory_limit = 256M
