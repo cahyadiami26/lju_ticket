@@ -83,7 +83,7 @@ function render_report_html($title, $subtitle, $bodyHtml, $isPdf = false) {
             table { width: 100%; border-collapse: collapse; margin-top: 6px; }
             th { background: #f2f5fa; text-align: left; font-size: 9px; text-transform: uppercase; letter-spacing: .03em; color: #55617a; }
             th, td { padding: 5px 7px; border: 1px solid #dce3ee; }
-            .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0b5cad; padding-bottom: 10px; }
+            .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1d3fb5; padding-bottom: 10px; }
             .brand { display: flex; gap: 10px; align-items: center; }
             .brand img { width: 38px; }
             table.kpi { width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 10px 0 4px; }
@@ -101,7 +101,7 @@ function render_report_html($title, $subtitle, $bodyHtml, $isPdf = false) {
             table { width: 100%; border-collapse: collapse; margin-top: 8px; }
             th { background: #f8fafc; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #6b7686; }
             th, td { padding: 7px 9px; border-bottom: 1px solid #e3e8f0; }
-            .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0b5cad; padding-bottom: 12px; margin-bottom: 6px; }
+            .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1d3fb5; padding-bottom: 12px; margin-bottom: 6px; }
             .brand { display: flex; gap: 12px; align-items: center; }
             .brand img { width: 44px; }
             table.kpi { width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 14px 0; }

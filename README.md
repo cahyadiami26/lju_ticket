@@ -69,6 +69,12 @@ aplikasi menampilkan halaman `demo-login.php` untuk memilih user dari database `
 
 ---
 
+## Pratinjau Tampilan
+
+Buka `preview/tampilan-v2.html` di browser untuk melihat Design System v2 (memakai `assets/css/app.css`
+yang sebenarnya) tanpa perlu memasang PHP/MySQL. Ini file statis untuk keperluan review desain saja —
+bukan bagian aplikasi produksi.
+
 ## Struktur Folder
 
 ```

@@ -191,7 +191,7 @@ function send_whatsapp_api($phone, $message, $config) {
 
 /** Template HTML email notifikasi tiket. */
 function notifier_email_template($title, $message, $ticket = null, $link = null) {
-    $brand = '#0b5cad';
+    $brand = '#1d3fb5';
     $ticketRow = '';
     if ($ticket) {
         $ticketRow = '<tr><td style="padding:4px 0;color:#6b7686">Nomor Tiket</td><td style="padding:4px 0;font-weight:700">'

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratinjau Tampilan v2 — LJU IT Helpdesk</title>
+<!-- Memakai CSS aplikasi yang sebenarnya -->
+<link rel="stylesheet" href="../assets/css/app.css">
+<style>
+    /* hanya untuk banner pratinjau */
+    .preview-note { max-width: 1280px; margin: 0 auto; padding: 14px 28px 0; }
+    .preview-note .alert { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div class="layout">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#1d3fb5">LJU</div>
+            <div style="min-width:0">
+                <div class="sidebar-brand-name">LJU IT Helpdesk</div>
+                <div class="sidebar-brand-sub">PT Lampung Jasa Utama</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-group-label">Struktur Dokumentasi</div>
+            <a href="#" class="sidebar-link active"><span class="sidebar-icon">▦</span><span>Dashboard</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">📘</span><span>Panduan &amp; SOP</span><span class="sidebar-badge">6</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">❓</span><span>FAQ / Knowledge Base</span></a>
+            <div class="sidebar-group-label">Aplikasi Operasional</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">✉</span><span>Tiket Saya</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">＋</span><span>Buat Tiket</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">◉</span><span>Pengaduan Jaringan</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">🔔</span><span>Notifikasi</span><span class="sidebar-badge">3</span></a>
+            <div class="sidebar-group-label">Tata Kelola &amp; Panduan Teknis</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">⚙</span><span>Manajemen Tiket</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Kelola Dokumentasi</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">▤</span><span>Laporan &amp; Analitik</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <span class="avatar-initial" style="width:32px;height:32px;font-size:12px">AS</span>
+                <div style="min-width:0">
+                    <div class="sidebar-user-name">Ahmad Subandi</div>
+                    <div class="sidebar-user-role">Tim IT / Administrator</div>
+                </div>
+            </div>
+            <div class="sidebar-version">
+                <strong>v2.0 — Dokumentasi &amp; SOP</strong>
+                <span>Diperbarui Desember 2026</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <!-- ================= TOPBAR ================= -->
+        <header class="topbar">
+            <button class="btn-icon sidebar-toggle">☰</button>
+            <nav class="topbar-crumbs">
+                <a href="#">Beranda</a><span class="sep">›</span><strong>Beranda Panduan</strong>
+            </nav>
+            <form class="topbar-search">
+                <span>🔎</span>
+                <input type="search" placeholder="Cari panduan, SOP, atau fitur…">
+                <span class="kbd">Ctrl K</span>
+            </form>
+            <span class="topbar-status"><span class="dot"></span> Sistem Berjalan Normal</span>
+            <div class="topbar-divider"></div>
+            <div class="topbar-user">
+                <div class="topbar-user-info">
+                    <div class="topbar-user-name">Ahmad Subandi</div>
+                    <div class="topbar-user-meta">Staf TI</div>
+                </div>
+                <span class="avatar-initial" style="width:36px;height:36px;font-size:13px">AS</span>
+                <a href="#" class="btn-icon notif-link">🔔<span class="notif-badge">3</span></a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="preview-note">
+                <div class="alert alert-info">
+                    <strong>Pratinjau statis</strong> — file contoh untuk melihat Design System v2 memakai
+                    <code>assets/css/app.css</code> yang sebenarnya. Tampilan aplikasi asli dirender oleh PHP + data database.
+                </div>
+            </div>
+
+            <!-- ================= HERO ================= -->
+            <section class="docs-hero">
+                <div class="docs-hero-inner">
+                    <div class="doc-meta-row">
+                        <span class="pill pill-primary">📘 Manual Aplikasi &amp; SOP Digital</span>
+                        <span class="pill">Repositori v2.0 (2026)</span>
+                        <span class="pill pill-ghost">👤 Biro Transformasi Digital</span>
+                    </div>
+                    <h1 class="docs-hero-title">Halo, Ahmad Subandi</h1>
+                    <p class="docs-hero-sub">
+                        Kumpulan panduan resmi penggunaan sistem dan aplikasi operasional PT Lampung Jasa Utama.
+                        <br><span class="text-muted">Staf Teknologi Informasi · Divisi Umum</span>
+                    </p>
+                    <form class="docs-search">
+                        <span class="docs-search-icon">🔎</span>
+                        <input type="search" class="docs-search-input" placeholder="Cari fitur, modul, kata kunci, atau SOP…">
+                        <span class="docs-search-kbd">Ctrl K</span>
+                        <button type="button" class="btn btn-primary">Cari</button>
+                    </form>
+                    <div class="docs-hero-links">
+                        <a class="docs-hero-link" href="#toc">📑 Daftar Isi (TOC)</a>
+                        <a class="docs-hero-link" href="#unduh">📥 Unduh Paket Manual</a>
+                        <a class="docs-hero-link" href="#">🎫 Buat Tiket</a>
+                    </div>
+                    <div class="docs-stats">
+                        <div class="docs-stat"><div class="docs-stat-value">6</div><div class="docs-stat-label">Panduan Terbit</div></div>
+                        <div class="docs-stat"><div class="docs-stat-value">28</div><div class="docs-stat-label">Bab Panduan</div></div>
+                        <div class="docs-stat"><div class="docs-stat-value">145</div><div class="docs-stat-label">Unduhan PDF</div></div>
+                        <div class="docs-stat"><div class="docs-stat-value">4</div><div class="docs-stat-label">Tiket Saya</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= KATEGORI + KARTU ================= -->
+            <div class="docs-toolbar" id="daftar">
+                <div class="docs-tabs">
+                    <a href="#" class="docs-tab active">Semua Aplikasi</a>
+                    <a href="#" class="docs-tab">Operasional &amp; Proyek</a>
+                    <a href="#" class="docs-tab">Administrasi &amp; Tata Usaha</a>
+                    <a href="#" class="docs-tab">Teknis &amp; Keamanan</a>
+                </div>
+                <div class="docs-toolbar-note">Klik kartu untuk membaca panduan &amp; daftar isi</div>
+            </div>
+
+            <div class="docs-section-head">
+                <h2 class="docs-section-title">Operasional &amp; Proyek</h2>
+                <span class="docs-section-count">2 panduan</span>
+            </div>
+            <div class="doc-grid">
+                <a class="doc-card" href="#toc">
+                    <div class="doc-card-top">
+                        <span class="doc-card-icon">📄</span>
+                        <span class="doc-card-badge soft">Aktif Digunakan</span>
+                    </div>
+                    <div class="doc-card-cat">Operasional &amp; Proyek</div>
+                    <div class="doc-card-title">Manual Project Management System</div>
+                    <div class="doc-card-sub">Panduan pengelolaan proyek &amp; tugas: membuat proyek, mengatur milestone, memantau progres.</div>
+                    <div class="doc-card-tags"><span class="tag">👥 Seluruh Pegawai</span><span class="tag">v2.4 (2025 Teknis)</span></div>
+                    <div class="doc-card-foot"><span>5 bagian</span><span>1 PDF</span><span>128 baca</span></div>
+                </a>
+                <a class="doc-card" href="#toc">
+                    <div class="doc-card-top">
+                        <span class="doc-card-icon">📄</span>
+                        <span class="doc-card-badge soft">Terintegrasi</span>
+                    </div>
+                    <div class="doc-card-cat">Operasional &amp; Proyek</div>
+                    <div class="doc-card-title">Sistem Aplikasi Arsip</div>
+                    <div class="doc-card-sub">Pengelolaan arsip digital &amp; file terintegrasi: dokumen, folder, tag, dan QR code.</div>
+                    <div class="doc-card-tags"><span class="tag">👥 Staf Tata Usaha</span><span class="tag">v1.8</span></div>
+                    <div class="doc-card-foot"><span>7 bagian</span><span>2 PDF</span><span>96 baca</span></div>
+                </a>
+                <a class="doc-card" href="#toc">
+                    <div class="doc-card-top">
+                        <span class="doc-card-icon">📄</span>
+                        <span class="doc-card-badge soft">Standar BUMD</span>
+                    </div>
+                    <div class="doc-card-cat">Administrasi &amp; Tata Usaha</div>
+                    <div class="doc-card-title">Aplikasi Naskah Dinas</div>
+                    <div class="doc-card-sub">Sistem manajemen naskah dinas: surat masuk/keluar, disposisi, notasi dinas, verifikasi.</div>
+                    <div class="doc-card-tags"><span class="tag">👥 Seluruh Pegawai</span><span class="tag">v3.1</span></div>
+                    <div class="doc-card-foot"><span>6 bagian</span><span>1 PDF</span><span>74 baca</span></div>
+                </a>
+            </div>
+
+            <!-- ================= ALUR ================= -->
+            <section class="docs-flow">
+                <h2 class="docs-flow-title">Alur Cepat Memulai</h2>
+                <p class="docs-flow-sub">Empat langkah singkat berinteraksi dengan ekosistem digital LJU.</p>
+                <div class="flow-grid">
+                    <div class="flow-card">
+                        <div class="flow-num">01</div><div class="flow-title">Autentikasi SSO</div>
+                        <p class="flow-desc">Gunakan kredensial akun <code>@lju.co.id</code> terdaftar untuk mengakses seluruh aplikasi.</p>
+                        <div class="flow-foot">🔒 Aman &amp; terenkripsi</div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-num">02</div><div class="flow-title">Baca Panduan</div>
+                        <p class="flow-desc">Telusuri daftar isi panduan sesuai aplikasi yang Anda gunakan.</p>
+                        <div class="flow-foot">📑 Akses dokumentasi</div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-num">03</div><div class="flow-title">Unduh Manual</div>
+                        <p class="flow-desc">Simpan paket PDF agar tetap bisa dibaca saat jaringan terbatas.</p>
+                        <div class="flow-foot">📥 Referensi offline</div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-num">04</div><div class="flow-title">Hubungi Helpdesk</div>
+                        <p class="flow-desc">Jika panduan belum cukup, buat tiket dan tim IT akan menindaklanjuti.</p>
+                        <div class="flow-foot">🎫 Respons cepat IT</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SOP ================= -->
+            <section class="docs-sop-banner">
+                <div class="sop-icon">🎯</div>
+                <div class="sop-body">
+                    <div class="sop-title">Standar Operasional Prosedur (SOP) Digital LJU <span class="sop-flag">Wajib Dibaca</span></div>
+                    <p class="sop-text">Seluruh tata cara penggunaan sistem diatur dalam SOP resmi. Dilarang membagikan
+                        kredensial login maupun memanfaatkan akses di luar kepentingan pekerjaan.</p>
+                </div>
+                <a href="#" class="btn btn-outline">Unduh SOP &amp; Kebijakan</a>
+            </section>
+
+            <!-- ================= BANTUAN + UNDUHAN ================= -->
+            <section class="docs-bottom" id="unduh">
+                <div class="card docs-contact">
+                    <h3 class="card-title">💬 Pusat Bantuan &amp; Layanan IT LJU</h3>
+                    <p class="text-muted text-sm" style="margin-top:0">Tim Transformasi Digital siap membantu kendala teknis Anda.</p>
+                    <div class="contact-grid">
+                        <div class="contact-tile">
+                            <div class="contact-tile-title">☎ Helpdesk Teknis</div>
+                            <div class="contact-tile-body">Ext. 104 / 108 (Kantor Pusat)<br><span class="text-muted text-sm">Senin – Jumat 08.00–17.00 WIB</span></div>
+                        </div>
+                        <div class="contact-tile">
+                            <div class="contact-tile-title">💬 Dukungan Internal</div>
+                            <div class="contact-tile-body">Biro Transformasi Digital<br><span class="text-muted text-sm">Tiket otomatis lewat portal ini</span></div>
+                        </div>
+                    </div>
+                    <a href="#" class="btn btn-primary btn-block" style="margin-top:12px">Kirim Tiket Pengaduan</a>
+                </div>
+                <div class="card docs-offline">
+                    <h3 class="card-title">📥 Dokumentasi Offline</h3>
+                    <p class="text-muted text-sm" style="margin-top:0">Paket PDF dari panduan yang tersedia.</p>
+                    <div class="offline-list">
+                        <a class="offline-item" href="#">
+                            <span class="offline-icon">📄</span>
+                            <span class="offline-body"><span class="offline-name">Manual Lengkap Semua Modul</span>
+                                <span class="offline-meta">PDF · 10,4 MB · 4 unduhan</span></span>
+                            <span class="offline-cta">Unduh</span>
+                        </a>
+                        <a class="offline-item" href="#">
+                            <span class="offline-icon">📄</span>
+                            <span class="offline-body"><span class="offline-name">Lembar Panduan Singkat (Cheatsheet)</span>
+                                <span class="offline-meta">PDF · 2,1 MB · 12 unduhan</span></span>
+                            <span class="offline-cta">Unduh</span>
+                        </a>
+                    </div>
+                    <div class="offline-note"><strong>Catatan v2.0:</strong> dokumentasi diperbarui berkala oleh tim IT.
+                        Gunakan versi pada portal ini sebagai rujukan resmi.</div>
+                </div>
+            </section>
+
+            <!-- ================= HALAMAN BACA (TOC) ================= -->
+            <h2 class="docs-flow-title" id="toc" style="margin-top:34px">Contoh Halaman Baca + TOC Drawer</h2>
+            <p class="docs-flow-sub">Di layar kecil, daftar isi menjadi drawer (tombol ☰ Daftar Isi).</p>
+
+            <div class="doc-layout">
+                <aside class="doc-toc">
+                    <div class="doc-toc-head">
+                        <span class="doc-toc-title">Daftar Isi</span>
+                        <button class="doc-toc-close">✕</button>
+                    </div>
+                    <div class="doc-toc-progress"><span style="width:34%"></span></div>
+                    <nav class="doc-toc-list">
+                        <a href="#" class="doc-toc-link level-1 active"><span class="doc-toc-num">1</span><span class="doc-toc-text">Pengenalan</span></a>
+                        <a href="#" class="doc-toc-link level-2"><span class="doc-toc-num">1.1</span><span class="doc-toc-text">Hak Akses Pengguna</span></a>
+                        <a href="#" class="doc-toc-link level-1"><span class="doc-toc-num">2</span><span class="doc-toc-text">Langkah Penggunaan</span></a>
+                        <a href="#" class="doc-toc-link level-2"><span class="doc-toc-num">2.1</span><span class="doc-toc-text">Membuat Tugas Baru</span></a>
+                        <a href="#" class="doc-toc-link level-1"><span class="doc-toc-num">3</span><span class="doc-toc-text">Pertanyaan Umum</span></a>
+                    </nav>
+                    <div class="doc-toc-foot"><a href="#" class="btn btn-ghost btn-sm btn-block">← Semua Panduan</a></div>
+                </aside>
+
+                <article class="doc-article">
+                    <div class="doc-hero">
+                        <div class="doc-hero-main">
+                            <div class="doc-meta-row">
+                                <span class="pill pill-primary">Operasional &amp; Proyek</span>
+                                <span class="pill">v2.4 (2025 Teknis)</span>
+                                <span class="pill pill-ghost">👤 Tim Transformasi Digital</span>
+                            </div>
+                            <h1 class="doc-title">Manual Project Management System</h1>
+                            <div class="doc-subtitle">Panduan Pengelolaan Proyek &amp; Tugas</div>
+                            <p class="doc-summary">Panduan lengkap penggunaan modul PMS: membuat proyek, mengelola tugas,
+                                memantau progres, dan membuat laporan kinerja.</p>
+                            <div class="doc-quickmeta">
+                                <span>📚 5 bagian</span><span>⏱ ±6 menit baca</span><span>👁 128 kali dibaca</span><span>📄 1 PDF</span>
+                            </div>
+                            <div class="doc-actions">
+                                <button class="btn btn-primary">☰ Daftar Isi</button>
+                                <a href="#" class="btn btn-outline">⬇ Manual Lengkap Semua Modul</a>
+                                <button class="btn btn-ghost">🖨 Versi cetak</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="doc-downloads">
+                        <div class="doc-downloads-title">📥 Unduh Paket Manual (PDF)</div>
+                        <p class="text-muted text-sm" style="margin:0 0 12px">Dapatkan kompilasi lengkap dalam format PDF untuk referensi offline.</p>
+                        <div class="download-grid">
+                            <a class="download-card" href="#">
+                                <span class="download-icon">📄</span>
+                                <span class="download-body">
+                                    <span class="download-name">manual-lengkap-pms.pdf</span>
+                                    <span class="download-meta">PDF · 2,5 KB · 4 unduhan</span>
+                                </span>
+                                <span class="download-cta">Unduh</span>
+                            </a>
+                        </div>
+                    </section>
+
+                    <div class="doc-body">
+                        <section class="doc-section level-1">
+                            <h2 class="doc-section-title"><span class="doc-section-num">1</span>Pengenalan</h2>
+                            <div class="doc-section-content">
+                                <p><strong>Project Management System (PMS)</strong> adalah modul pengelolaan proyek internal
+                                    PT Lampung Jasa Utama. Modul ini membantu pegawai memantau progres, mengelola tugas,
+                                    serta melihat laporan kinerja dalam satu tempat.</p>
+                                <ul>
+                                    <li>Manajemen tugas harian dan mingguan</li>
+                                    <li>Sprint &amp; milestone proyek</li>
+                                    <li>Laporan kinerja tim</li>
+                                </ul>
+                                <figure>
+                                    <div style="height:150px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(135deg,#1d3fb5,#4d78e8)"></div>
+                                    <figcaption>Ilustrasi dasbor Project Management System</figcaption>
+                                </figure>
+                            </div>
+                        </section>
+                        <section class="doc-section level-2">
+                            <h3 class="doc-section-title"><span class="doc-section-num">1.1</span>Hak Akses Pengguna</h3>
+                            <div class="doc-section-content">
+                                <table>
+                                    <thead><tr><th>Peran</th><th>Kewenangan</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Anggota</td><td>Melihat proyek dan memperbarui tugas sendiri</td></tr>
+                                        <tr><td>Project Lead</td><td>Membuat proyek dan menugaskan anggota</td></tr>
+                                        <tr><td>Administrator</td><td>Akses penuh termasuk pengaturan dan laporan</td></tr>
+                                    </tbody>
+                                </table>
+                                <blockquote>Pastikan milestone diisi realistis agar peringatan keterlambatan berfungsi.</blockquote>
+                            </div>
+                        </section>
+                    </div>
+
+                    <footer class="doc-foot">
+                        <div class="text-muted text-sm">Terakhir diperbarui 26 Nov 2026 · diunggah oleh Tim IT</div>
+                        <div class="doc-foot-nav">
+                            <button class="btn btn-ghost btn-sm">🖨 Cetak halaman ini</button>
+                            <a href="#" class="btn btn-ghost btn-sm">Semua Panduan</a>
+                        </div>
+                    </footer>
+                </article>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>© 2026 PT Lampung Jasa Utama (Perseroda)</span>
+            <span class="footer-links">
+                <a href="#">Dokumentasi &amp; SOP</a>
+                <a href="#">Pusat Bantuan</a>
+                <a href="#">Kirim Tiket</a>
+            </span>
+            <span class="footer-right">Biro IT — Transformasi Digital · helpdesk.lju.co.id</span>
+        </footer>
+    </div>
+</div>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

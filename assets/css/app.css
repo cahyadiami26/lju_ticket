@@ -257,6 +257,7 @@ a.stat-card:hover { border-color: #c9d9f7; box-shadow: var(--shadow-md); transfo
 .btn-block { width: 100%; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row-check { width: 15px; height: 15px; accent-color: var(--brand); cursor: pointer; }
 
 /* ---------- Form ---------- */
 .form-group { margin-bottom: 16px; }
