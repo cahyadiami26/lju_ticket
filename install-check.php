@@ -25,31 +25,36 @@ header('Content-Type: text/html; charset=utf-8');
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install Check — LJU Helpdesk</title>
 <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f5f7fa; color:#1f2937; margin:0; padding:24px; }
-    .wrap { max-width: 860px; margin: 0 auto; }
-    h1 { font-size: 20px; margin: 0 0 4px; }
-    p.sub { color:#6b7280; font-size:13px; margin:0 0 20px; }
-    .card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:16px 18px; margin-bottom:14px; }
-    h2 { font-size:14px; text-transform:uppercase; letter-spacing:.4px; color:#6b7280; margin:0 0 10px; }
-    ul { list-style:none; margin:0; padding:0; }
-    li { display:grid; grid-template-columns:22px 240px 1fr; gap:8px; padding:7px 0; border-bottom:1px solid #f1f5f9; font-size:13px; align-items:start; }
-    li:last-child { border-bottom:none; }
-    .ok  { color:#059669; font-weight:700; }
-    .warn{ color:#d97706; font-weight:700; }
-    .bad { color:#dc2626; font-weight:700; }
-    .d { color:#6b7280; word-break:break-word; }
-    .bad + .d, .status-bad .d { color:#dc2626; }
-    code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:12px; }
-    .alert { padding:12px 14px; border-radius:8px; font-size:13px; margin-bottom:16px; }
-    .alert-bad { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
-    .alert-ok  { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; }
-    .alert-warn{ background:#fffbeb; border:1px solid #fde68a; color:#92400e; }
+    :root { --brand:#1d3fb5; --border:#e4e9f2; --muted:#6b7a90; }
+    * { box-sizing: border-box; }
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#f4f6fb; color:#152238; margin:0; padding:0 0 40px; font-size:14px; }
+    .install-wrap { max-width: 900px; margin: 0 auto; padding: 26px 18px; }
+    .install-head { background: linear-gradient(150deg,#fff,#f2f6ff); border:1px solid var(--border); border-radius:16px; padding:22px 24px; margin-bottom:16px; }
+    h1 { font-size: 20px; margin: 0 0 4px; letter-spacing:-.01em; }
+    p.sub { color:var(--muted); font-size:13px; margin:0; }
+    .install-card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:14px; box-shadow:0 1px 3px rgba(20,34,56,.05); }
+    .install-card h2 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 10px; font-weight:800; }
+    .install-card ul { list-style:none; margin:0; padding:0; }
+    .install-row { display:grid; grid-template-columns:24px 240px 1fr; gap:10px; padding:9px 0; border-bottom:1px solid #f1f4fa; font-size:13px; align-items:start; }
+    .install-row:last-child { border-bottom:none; }
+    .ok  { color:#0f9d6b; font-weight:800; }
+    .warn{ color:#b97708; font-weight:800; }
+    .bad { color:#cf2f34; font-weight:800; }
+    .install-sub { color:var(--muted); word-break:break-word; }
+    .status-bad .install-sub { color:#cf2f34; }
+    .install-alert { padding:13px 15px; border-radius:12px; font-size:13px; margin-bottom:14px; border:1px solid; line-height:1.55; }
+    .install-alert.alert-bad { background:#fdecec; border-color:#f6c9c9; color:#8f1d1d; }
+    .install-alert.alert-ok { background:#e6f8f0; border-color:#bcebd6; color:#0a6a49; }
+    .install-alert.alert-warn { background:#fef6e4; border-color:#f4dfb0; color:#8a5a06; }
+    code { background:#f1f4fa; padding:1px 6px; border-radius:6px; font-size:12.5px; color:#2b3a55; }
 </style>
 </head>
 <body>
-<div class="wrap">
-    <h1>Install Check — LJU Helpdesk</h1>
-    <p class="sub">Diagnostik tanpa login. Hapus file ini setelah aplikasi normal.</p>
+<div class="install-wrap">
+    <div class="install-head">
+        <h1>Install Check — LJU IT Helpdesk</h1>
+        <p class="sub">Diagnostik tanpa login &amp; tanpa database · hapus file ini setelah aplikasi berjalan normal.</p>
+    </div>
 <?php
 $ok = 0; $warn = 0; $bad = 0;
 
@@ -58,9 +63,9 @@ function row($label, $status, $detail) {
     $cls = $status === 'ok' ? 'ok' : ($status === 'warn' ? 'warn' : 'bad');
     $icon = $status === 'ok' ? '&#10003;' : ($status === 'warn' ? '!' : '&#10005;');
     if ($status === 'ok') $ok++; elseif ($status === 'warn') $warn++; else $bad++;
-    echo '<li class="status-' . $status . '"><span class="' . $cls . '">' . $icon . '</span>'
+    echo '<li class="install-row status-' . $status . '"><span class="' . $cls . '">' . $icon . '</span>'
         . '<span>' . htmlspecialchars($label) . '</span>'
-        . '<span class="d">' . $detail . '</span></li>';
+        . '<span class="install-sub">' . $detail . '</span></li>';
 }
 
 function section($title, $callable) {
@@ -69,7 +74,7 @@ function section($title, $callable) {
     $callable();
     echo '</ul>';
     $content = ob_get_clean();
-    echo '<div class="card"><h2>' . htmlspecialchars($title) . '</h2>' . $content . '</div>';
+    echo '<div class="install-card"><h2>' . htmlspecialchars($title) . '</h2>' . $content . '</div>';
 }
 
 // ---------------- 1. Requirement PHP ----------------
@@ -77,11 +82,10 @@ section('PHP & Ekstensi', function () {
     $phpOk = version_compare(PHP_VERSION, '7.4.0', '>=');
     row('Versi PHP', $phpOk ? 'ok' : 'bad', PHP_VERSION . ($phpOk ? '' : ' — minimal 7.4'));
     foreach (['pdo_mysql' => 'Database', 'mbstring' => 'Teks', 'openssl' => 'Enkripsi',
-              'json' => 'JSON', 'fileinfo' => 'Upload', 'curl' => 'MikroTik'] as $ext => $need) {
+              'json' => 'JSON', 'simplexml' => 'Impor XML dokumentasi', 'dom' => 'Parser XML', 'zip' => 'Impor paket ZIP'] as $ext => $need) {
         $has = extension_loaded($ext);
-        $needHard = $ext !== 'curl';
-        row('Ekstensi ' . $ext, $has ? 'ok' : ($needHard ? 'bad' : 'warn'),
-            $has ? 'tersedia (' . $need . ')' : 'TIDAK ADA' . ($needHard ? '' : ' — monitoring MikroTik nonaktif'));
+        row('Ekstensi ' . $ext, $has ? 'ok' : 'bad',
+            $has ? 'tersedia (' . $need . ')' : 'TIDAK ADA — dibutuhkan untuk ' . $need);
     }
     row('output_buffering', 'ok', ini_get('output_buffering') ?: '0');
     row('upload_max_filesize / post_max_size', 'ok', ini_get('upload_max_filesize') . ' / ' . ini_get('post_max_size'));
@@ -98,7 +102,7 @@ section('File & Folder', function () use ($root, $configFile) {
         'includes/functions.php', 'includes/header.php', 'includes/footer.php', 'includes/sidebar.php',
         'includes/ticket.php', 'includes/ticket_actions.php', 'includes/network.php',
         'includes/settings.php', 'includes/notifier.php', 'includes/sla.php',
-        'includes/reports.php', 'includes/pdf.php', 'includes/mikrotik.php',
+        'includes/reports.php', 'includes/pdf.php', 'includes/docs.php', 'includes/docs_import.php',
     ];
     foreach ($required as $f) {
         row($f, file_exists($root . '/' . $f) ? 'ok' : 'bad', file_exists($root . '/' . $f) ? 'ada' : 'HILANG — upload ulang file ini');
@@ -115,6 +119,13 @@ section('File & Folder', function () use ($root, $configFile) {
     $uploadOk = is_dir($upload) && is_writable($upload);
     row('uploads/tickets (writable)', $uploadOk ? 'ok' : 'bad',
         is_dir($upload) ? (is_writable($upload) ? 'bisa ditulis' : 'ada tapi TIDAK bisa ditulis — chmod 755') : 'TIDAK ADA — buat folder + chmod 755');
+
+    $docsDir = $root . '/uploads/docs';
+    $docsOk = is_dir($docsDir) && is_writable($docsDir);
+    row('uploads/docs (writable)', $docsOk ? 'ok' : 'bad',
+        is_dir($docsDir)
+            ? (is_writable($docsDir) ? 'bisa ditulis — siap menerima gambar & PDF dokumentasi' : 'ada tapi TIDAK bisa ditulis — chmod 755')
+            : 'TIDAK ADA — buat folder uploads/docs + chmod 755');
 
     $dompdf = file_exists($root . '/library/dompdf/autoload.inc.php') || file_exists($root . '/library/dompdf/vendor/autoload.php');
     row('domPDF', $dompdf ? 'ok' : 'warn', $dompdf ? 'terpasang' : 'belum terpasang — export PDF jatuh ke mode preview/cetak');
@@ -139,7 +150,7 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
 
     $consts = ['APP_NAME', 'APP_URL', 'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_CHARSET',
                'USERS_DB_HOST', 'USERS_DB_NAME', 'USERS_DB_USER', 'USERS_DB_PASS', 'USERS_DB_CHARSET',
-               'UPLOAD_DIR', 'UPLOAD_MAX_SIZE', 'ENCRYPT_KEY', 'DEV_MODE', 'LOGO_URL', 'AVATAR_BASE_URL'];
+               'UPLOAD_DIR', 'UPLOAD_MAX_SIZE', 'DEV_MODE', 'LOGO_URL', 'AVATAR_BASE_URL'];
     $missing = [];
     foreach ($consts as $c) {
         if (!defined($c)) $missing[] = $c;
@@ -154,12 +165,6 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
         row('DEV_MODE', 'ok', 'false');
     }
 
-    if (defined('ENCRYPT_KEY')) {
-        $len = strlen(ENCRYPT_KEY);
-        $placeholder = strpos(ENCRYPT_KEY, 'ganti-') === 0;
-        row('ENCRYPT_KEY', ($len >= 32 && !$placeholder) ? 'ok' : 'warn',
-            'panjang ' . $len . ($placeholder ? ' — masih nilai contoh, ganti dengan kunci acak 32+ karakter' : ''));
-    }
 
     // Koneksi helpdesk
     try {
@@ -178,8 +183,9 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
         'ticket_attachments' => 'Batch 1', 'ticket_history' => 'Batch 1', 'notifications' => 'Batch 1',
         'faq_articles' => 'Batch 2', 'sla_policies' => 'Batch 3', 'it_staff' => 'Batch 3',
         'system_settings' => 'Batch 5', 'rooms' => 'Batch 4', 'network_checks' => 'Batch 4',
-        'notification_logs' => 'Batch 5', 'mikrotik_settings' => 'Batch 7',
-        'mikrotik_interfaces' => 'Batch 7', 'mikrotik_traffic_history' => 'Batch 7',
+        'notification_logs' => 'Batch 5', 'documents' => 'Batch 8',
+        'document_sections' => 'Batch 8', 'document_files' => 'Batch 8',
+        'document_imports' => 'Batch 8', 'document_views' => 'Batch 8',
     ];
     $existing = [];
     foreach ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_NUM) as $r) $existing[] = $r[0];
@@ -196,6 +202,12 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
         'tickets' => ['room_id' => 'Batch 4', 'is_network_complaint' => 'Batch 4', 'technician_result' => 'Batch 4',
                       'sla_response_due_at' => 'Batch 3', 'sla_breached' => 'Batch 3', 'escalate_level' => 'Batch 3',
                       'rating' => 'Batch 2'],
+        'documents' => ['slug' => 'Batch 8', 'title' => 'Batch 8', 'category' => 'Batch 8',
+                        'cover_image' => 'Batch 8', 'is_published' => 'Batch 8', 'views' => 'Batch 8'],
+        'document_sections' => ['document_id' => 'Batch 8', 'anchor' => 'Batch 8', 'body_html' => 'Batch 8',
+                                'level' => 'Batch 8', 'sort_order' => 'Batch 8'],
+        'document_files' => ['document_id' => 'Batch 8', 'kind' => 'Batch 8', 'file_path' => 'Batch 8',
+                             'mime_type' => 'Batch 8', 'download_count' => 'Batch 8'],
     ];
     foreach ($critical as $t => $cols) {
         if (!in_array($t, $existing, true)) continue;
@@ -213,6 +225,23 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
     // Data minimal
     $catCount = (int)$pdo->query('SELECT COUNT(*) c FROM categories')->fetch()['c'];
     row('Kategori tiket', $catCount > 0 ? 'ok' : 'warn', $catCount . ' kategori');
+
+    if (in_array('documents', $existing, true)) {
+        $docCount = 0;
+        $pdfCount = 0;
+        try {
+            $docCount = (int)$pdo->query('SELECT COUNT(*) c FROM documents')->fetch()['c'];
+            $published = (int)$pdo->query('SELECT COUNT(*) c FROM documents WHERE is_published = 1')->fetch()['c'];
+            $pdfCount = (int)$pdo->query("SELECT COUNT(*) c FROM document_files WHERE kind = 'pdf'")->fetch()['c'];
+        } catch (Throwable $e) {
+            $published = 0;
+        }
+        row('Dokumentasi & SOP', $docCount > 0 ? 'ok' : 'warn',
+            $docCount > 0
+                ? $docCount . ' dokumen (' . $published . ' terbit)'
+                : 'belum ada dokumen — impor melalui menu Kelola Dokumentasi, atau jalankan database/seed/docs/seed.sql');
+        row('Paket PDF dokumentasi', $pdfCount > 0 ? 'ok' : 'warn', $pdfCount . ' file PDF dapat diunduh');
+    }
 
     // Koneksi users (SSO)
     try {
@@ -256,8 +285,8 @@ if ($bad > 0) {
     $cls = 'alert-ok';
     $msg = '<strong>Semua ' . $total . ' pemeriksaan lulus.</strong> Aplikasi siap digunakan.';
 }
-echo '<div class="alert ' . $cls . '">' . $msg . '</div>';
-echo '<div class="alert alert-warn" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">'
+echo '<div class="install-alert ' . $cls . '">' . $msg . '</div>';
+echo '<div class="install-alert alert-warn" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">'
    . 'Jika masih muncul <strong>HTTP ERROR 500</strong>, buka file <code>error_log</code> di folder aplikasi '
    . 'atau cek <em>Error Log</em> cPanel, lalu kirim 10 baris terakhir ke tim IT.</div>';
 ?>

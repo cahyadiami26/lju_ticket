@@ -1,6 +1,9 @@
 config/config.php
 uploads/tickets/*
 !uploads/tickets/.gitkeep
+uploads/docs/*
+!uploads/docs/.gitkeep
+!uploads/docs/.htaccess
 library/dompdf/*
 !library/dompdf/.gitkeep
 *.log

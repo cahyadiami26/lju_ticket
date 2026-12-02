@@ -4,6 +4,7 @@ Pusat layanan pengaduan dan permintaan bantuan teknologi informasi bagi seluruh 
 
 - **URL produksi:** https://helpdesk.lju.co.id
 - **Stack:** PHP Native (tanpa framework) + MySQL (PDO) + domPDF (install manual, tanpa Composer)
+- **Modul utama:** Pengaduan/Tiket, Modul Jaringan, **Dokumentasi Aplikasi & SOP (panduan online + PDF)**
 - **Login:** SSO LJU (`LJU_APPS` session, domain `.lju.co.id`)
 - **Logo:** https://dms.lju.co.id/assets/img/logo.png
 - **Avatar user:** `https://dms.lju.co.id/uploads/avatars/{avatar}` (kolom `avatar` di tabel `users`), fallback inisial jika kosong
@@ -91,8 +92,9 @@ lju_ticket/
 │   ├── sla.php              # Mesin SLA + eskalasi otomatis
 │   ├── reports.php          # Query agregasi laporan
 │   ├── pdf.php              # Integrasi domPDF (manual)
-│   ├── mikrotik.php         # Klien REST API MikroTik v7
-│   ├── header.php           # Layout header + topbar
+│   ├── docs.php             # Dokumentasi: query, TOC, sanitasi HTML, statistik
+│   ├── docs_import.php      # Impor XML/ZIP + gambar + PDF (validasi & transaksi)
+│   ├── header.php           # Layout header + topbar (design v2)
 │   ├── sidebar.php          # Layout sidebar
 │   └── footer.php           # Layout footer
 ├── assets/
@@ -102,12 +104,13 @@ lju_ticket/
 │   ├── schema.sql           # Skema lengkap + seed (instalasi baru)
 │   ├── migration_batch4.sql # Migrasi modul jaringan (DB lama)
 │   ├── migration_batch5.sql # Migrasi SLA & notifikasi (DB lama)
-│   └── migration_batch7.sql # Migrasi monitoring MikroTik (DB lama)
+│   ├── migration_batch8.sql # Migrasi Dokumentasi & SOP (DB lama)
+│   └── seed/docs/           # Seed contoh dokumentasi (SQL + gambar + PDF)
 ├── cron/
-│   ├── sla.php              # Cron SLA & eskalasi (tiap 10 menit, token)
-│   └── mikrotik.php         # Cron sampling traffic MikroTik
+│   └── sla.php              # Cron SLA & eskalasi (tiap 10 menit, token)
 ├── uploads/
-│   └── tickets/             # Folder lampiran tiket
+│   ├── tickets/             # Folder lampiran tiket
+│   └── docs/                # Gambar & PDF dokumentasi (per slug dokumen)
 ├── library/
 │   └── dompdf/              # domPDF install manual (tanpa Composer)
 ├── tickets/
@@ -115,7 +118,8 @@ lju_ticket/
 │   └── view.php             # Detail tiket + komunikasi + aksi IT
 ├── admin/
 │   ├── tickets.php          # Manajemen tiket (meja kerja IT)
-│   └── faq.php              # Kelola FAQ / Knowledge Base
+│   ├── faq.php              # Kelola FAQ / Knowledge Base
+│   └── docs.php             # Impor XML/ZIP, penerbitan, hapus, riwayat impor
 ├── network/
 │   └── index.php            # Dashboard gangguan jaringan per ruangan
 ├── reports/
@@ -124,11 +128,12 @@ lju_ticket/
 │   └── export.php           # Export PDF (domPDF) & CSV
 ├── settings/
 │   └── index.php            # Pengaturan SLA, email, WhatsApp, cron
-├── monitoring/
-│   ├── index.php            # Monitoring MikroTik (traffic/PPPoE/DHCP/queue)
-│   └── settings.php         # Koneksi router + daftar interface
+├── docs/
+│   ├── index.php            # Portal dokumentasi + halaman baca (TOC drawer)
+│   ├── download.php         # Unduh PDF / tampilkan gambar (aman, terproteksi)
+│   └── contoh-xml.php       # Unduh template XML untuk admin
 ├── index.php                # Entry point → dashboard / SSO redirect
-├── dashboard.php            # Dashboard karyawan + ringkasan IT
+├── dashboard.php            # Beranda panduan (hero, kartu dokumentasi, alur, SOP)
 ├── tickets.php              # Tracking & riwayat tiket
 ├── faq.php                  # FAQ / Knowledge Base (karyawan)
 ├── notifications.php        # Notification Center in-app
@@ -162,12 +167,21 @@ lju_ticket/
    */10 * * * * curl -s "https://helpdesk.lju.co.id/cron/sla.php?token=TOKEN" > /dev/null
    ```
 8. Buka **Pengaturan** → isi SMTP email & WhatsApp API (opsional) → klik **Kirim Uji**.
-9. Isi `ENCRYPT_KEY` (minimal 32 karakter acak) di `config/config.php`, lalu buka
-   **Monitoring Jaringan → Pengaturan** untuk mengisi URL/username/password MikroTik dan menguji koneksi.
-10. (Opsional) cron sampling traffic agar grafik historis terisi:
-    ```bash
-    */2 * * * * curl -s "https://helpdesk.lju.co.id/cron/mikrotik.php?token=TOKEN" > /dev/null
-    ```
+9. **Dokumentasi & SOP** — pastikan folder `uploads/docs/` ada dan writable:
+   ```bash
+   mkdir -p uploads/docs && chmod 755 uploads/docs
+   ```
+   Bila melakukan upgrade (bukan instalasi baru), jalankan migrasi:
+   ```bash
+   mysql -u lju_helpdesk -p lju_helpdesk < database/migration_batch8.sql
+   ```
+   Lalu (opsional) isi data contoh agar portal tidak kosong:
+   ```bash
+   cp -r database/seed/docs/files/manual-project-management uploads/docs/
+   mysql -u lju_helpdesk -p lju_helpdesk < database/seed/docs/seed.sql
+   ```
+10. Verifikasi hasil instalasi melalui **`https://helpdesk.lju.co.id/install-check.php`**
+    (tanpa login/DB) — lalu hapus file tersebut setelah aplikasi normal.
 
 ---
 
@@ -181,11 +195,12 @@ lju_ticket/
 | **4** | **Network & Internet Complaint** — Modul khusus jaringan, lokasi/ruangan, hasil pemeriksaan, perangkat, riwayat per ruangan | ✅ Selesai |
 | **5** | **SLA & Escalation + Notification Center** — SLA otomatis, peringatan, notifikasi in-app/email/WA | ✅ Selesai |
 | **6** | **Reporting & Analytics + domPDF** — Dashboard manajerial, laporan SLA, export PDF (domPDF manual) | ✅ Selesai |
-| **7** | **Network Monitoring MikroTik** — REST API v7: traffic interface, PPPoE active, DHCP lease, simple queue | ✅ Selesai |
+| **8** | **Dokumentasi Aplikasi & SOP** — panduan online + TOC drawer, unduh PDF, impor XML/ZIP, tampilan baru | ✅ Selesai |
+| ~~7~~ | ~~Network Monitoring MikroTik~~ — dihapus atas permintaan (diganti Batch 8) | ❌ Dihapus |
 
-**Status: seluruh 7 batch selesai** (A–G terpenuhi). Langkah selanjutnya: konfigurasi server,
-isi `config/config.php` + `ENCRYPT_KEY`, import database, install domPDF manual, aktifkan cron SLA & MikroTik,
-lalu uji dengan data nyata di https://helpdesk.lju.co.id.
+**Status: Batch 1–6 + Batch 8 selesai** (A–H terpenuhi; modul MikroTik dihapus). Langkah selanjutnya:
+konfigurasi server, isi `config/config.php`, import database + `migration_batch8.sql`, install domPDF manual,
+aktifkan cron SLA, impor dokumentasi pertama, lalu uji di https://helpdesk.lju.co.id.
 
 ---
 
@@ -255,16 +270,35 @@ Total tiket ✅, tiket terbuka ✅, tiket selesai ✅, melewati SLA ✅, per kat
 kinerja petugas ✅, rata-rata penyelesaian ✅, kepuasan pengguna ✅, tren harian ✅,
 export PDF domPDF ✅ (`reports/export.php`) + export CSV untuk Excel ✅.
 
-### G. Network Monitoring (MikroTik REST API v7)
-Setting URL/username/password/list interface via halaman setting; monitoring traffic interface
-(list & graph), PPPoE active (jumlah & daftar), DHCP lease (jumlah & daftar), simple queue
-(list & graph). ✅ **Selesai (Batch 7)** — lihat `monitoring/index.php` dan `monitoring/settings.php`.
+### G. Dokumentasi Aplikasi & SOP (Panduan Online + PDF) — Batch 8
+| Fitur | Keterangan | Status |
+|-------|------------|--------|
+| Portal dokumentasi | Kartu panduan per kategori + pencarian isi (judul, ringkasan, dan isi bab) | ✅ `docs/index.php` |
+| Baca online | Halaman baca bersih, sampul, metadata versi/pemilik, estimasi waktu baca | ✅ |
+| TOC drawer | Daftar isi melayang: kolom tetap di desktop, **drawer** di layar kecil, penanda bab aktif + progress bar | ✅ `assets/js/app.js` |
+| Unduh PDF | Paket PDF per dokumen, penghitung unduhan, tautan cepat "Dokumentasi Offline" | ✅ `docs/download.php` |
+| Impor XML | Admin mengunggah `document.xml` (+ gambar & PDF terpisah) **atau** satu paket `.zip` | ✅ `admin/docs.php` |
+| Gambar pendukung | Disimpan di `uploads/docs/<slug>/`, dirujuk otomatis dari isi XML | ✅ |
+| Sanitasi HTML | Whitelist tag/atribut saat impor; script/iframe/style dibuang | ✅ `docs_sanitize_html()` |
+| Riwayat impor | Audit setiap impor (berhasil/gagal, jumlah bab/gambar/PDF) | ✅ tabel `document_imports` |
+| Penerbitan | Terbitkan/sembunyikan dokumen, hapus beserta berkasnya (admin) | ✅ |
+| Statistik | Jumlah dokumen, bab, unduhan, dan pembacaan harian | ✅ tabel `document_views` |
+| Contoh XML | Tombol **Unduh contoh XML** di halaman impor | ✅ `docs/contoh-xml.php` |
+
+> **Modul Monitoring MikroTik (Batch 7) dihapus** beserta halaman, cron, konstanta, dan tabelnya.
+> Tabel `mikrotik_*` di database lama boleh dibiarkan atau dihapus manual (lihat catatan di `migration_batch8.sql`).
+
+### H. Tampilan (Design System v2)
+Tema korporat biru navy mengikuti referensi: sidebar putih bergrup, topbar dengan breadcrumb + pencarian global
+(Ctrl + K) + indikator status sistem, kartu bersudut lembut, tipografi Inter, dan hero gradient pada Beranda
+Panduan. Seluruh komponen lama (tiket, jaringan, laporan, FAQ, pengaturan) otomatis mengikuti tema baru.
 
 ---
 
 ### Migrasi database (bila sudah pernah import schema lama)
 - Batch 4 menambah tabel `rooms` + `network_checks` dan kolom `room_id`, `technician_action`, `checked_at`.
-- Jalankan berurutan: `mysql -u user -p lju_helpdesk < database/migration_batch4.sql`, lalu `< database/migration_batch5.sql`, lalu `< database/migration_batch7.sql` (Batch 6 hanya halaman laporan, tanpa perubahan tabel)
+- Jalankan berurutan: `mysql -u user -p lju_helpdesk < database/migration_batch4.sql`, lalu `< database/migration_batch5.sql`, lalu `< database/migration_batch8.sql` (Batch 6 hanya halaman laporan; Batch 7/MikroTik dihapus).
+- Batch 8 menambah tabel `documents`, `document_sections`, `document_files`, `document_imports`, `document_views` + pengaturan portal dokumentasi.
 - Instalasi baru cukup import `database/schema.sql` (sudah lengkap).
 
 ---
@@ -278,7 +312,7 @@ Setting URL/username/password/list interface via halaman setting; monitoring tra
 - `includes/functions.php`: escaping, CSRF, format tanggal, badge status/prioritas.
 - `includes/header.php`, `sidebar.php`, `footer.php`: layout clean & elegan, responsif.
 - `assets/css/app.css`, `assets/js/app.js`: stylesheet + JS vanilla (tanpa framework/CDN wajib).
-- `database/schema.sql`: tabel `categories`, `tickets`, `ticket_comments`, `ticket_attachments`, `ticket_history`, `notifications`, `faq_articles`, `sla_policies`, `mikrotik_settings`, `mikrotik_interfaces`, `mikrotik_traffic_history`, `it_staff`, `system_settings`, `rooms`, `network_checks`, `notification_logs` + seed kategori, SLA, FAQ contoh.
+- `database/schema.sql`: tabel `categories`, `tickets`, `ticket_comments`, `ticket_attachments`, `ticket_history`, `notifications`, `faq_articles`, `sla_policies`, `it_staff`, `system_settings`, `rooms`, `network_checks`, `notification_logs`, `documents`, `document_sections`, `document_files`, `document_imports`, `document_views` + seed kategori, SLA, FAQ contoh.
 - `index.php`, `dashboard.php`, `profile.php`, `demo-login.php`, `logout.php`: halaman Batch 1.
 - `.htaccess`, `.gitignore`, `uploads/tickets/.gitkeep`, `library/dompdf/.gitkeep` (placeholder domPDF manual).
 
@@ -331,16 +365,90 @@ Setting URL/username/password/list interface via halaman setting; monitoring tra
 - `assets/css/app.css`: komponen Batch 2 (kartu tiket, percakapan, timeline riwayat, lampiran, rating bintang, FAQ list, responsif mobile).
 - `uploads/tickets/.htaccess`: blokir eksekusi script di folder lampiran.
 
-### Batch 7 — Monitoring MikroTik REST API v7 (2026-11-26)
-- `includes/mikrotik.php`: klien REST API RouterOS v7 — `mikrotik_request()`, `mikrotik_test_connection()`, `mikrotik_interfaces()`, `mikrotik_sample_traffic()` (bps dari selisih counter + simpan riwayat), `mikrotik_traffic_history()`, `mikrotik_overview()`, enkripsi password AES-256-CBC (`ENCRYPT_KEY`), `format_bps()`, `format_bytes()`.
-- `monitoring/settings.php`: URL router, username, password (terenkripsi, tidak ditampilkan ulang), verifikasi SSL, aktif/nonaktif, **Uji Koneksi**, **Muat Daftar Interface dari Router**, pilih interface yang dipantau, status koneksi terakhir + board/RouterOS/uptime.
-- `monitoring/index.php`: 4 tab — **Traffic Interface** (rx/tx real-time + grafik historis 3 jam), **PPPoE Active** (jumlah + daftar), **DHCP Lease** (jumlah bound + daftar), **Simple Queue** (daftar + grafik bar % terhadap max-limit).
-- `cron/mikrotik.php`: sampling traffic berkala (token-protected) + pembersihan riwayat lama.
-- `dashboard.php`: kartu **Status Router MikroTik** (terhubung/gagal, board, versi, cek terakhir).
-- `config/config.example.php`: `ENCRYPT_KEY`, `MIKROTIK_POLL_SECONDS`, `MIKROTIK_HISTORY_DAYS`.
-- `database/migration_batch7.sql`: kolom konfigurasi router, tabel `mikrotik_traffic_history`, seed interface contoh.
-- Persiapan router: `/ip service enable www-ssl` + user read-only `/user add name=helpdesk group=read password=...`.
-- `includes/constants.php`: lapisan kompatibilitas konfigurasi — mengisi nilai default untuk konstanta yang **belum** ada di `config/config.php` (config lama dari Batch 1 sering belum punya `ENCRYPT_KEY`, `LOGO_URL`, `DB_CHARSET`, `MIKROTIK_*`). Mencegah fatal *Undefined constant* tanpa menimpa nilai yang sudah diisi.
+### Batch 8 — Dokumentasi & SOP + Tampilan Baru (2026-11-26)
+- **Modul Monitoring MikroTik dihapus**: `monitoring/`, `includes/mikrotik.php`, `cron/mikrotik.php`,
+  kartu dashboard, menu sidebar, konstanta `MIKROTIK_*`/`ENCRYPT_KEY`, serta tabel `mikrotik_*` dari `schema.sql`
+  (tabel lama di DB produksi boleh dibiarkan — lihat `migration_batch8.sql`).
+- `includes/docs.php`: query dokumen & daftar isi, statistik, `docs_sanitize_html()` (whitelist tag/atribut),
+  helper ukuran file, estimasi waktu baca, daftar "paling banyak dibaca".
+- `includes/docs_import.php`: impor `.xml` atau `.zip` (document.xml + gambar + PDF), penamaan file aman,
+  validasi tanda tangan PDF, proteksi zip-slip, transaksi database + audit ke `document_imports`.
+- `docs/index.php`: portal dokumentasi (hero, pencarian isi, kartu per kategori, alur cepat, banner SOP,
+  bantuan & unduhan) + halaman baca dengan **TOC drawer**, penanda bab aktif, progress bar, versi cetak.
+- `docs/download.php`: unduhan PDF (penghitung unduhan) & pratinjau gambar; validasi path di dalam
+  `uploads/docs` dan hanya dokumen terbit (admin boleh melihat draf).
+- `admin/docs.php`: impor XML/ZIP, override metadata, mode *ganti isi dokumen*, terbitkan/sembunyikan,
+  hapus dokumen beserta berkas, riwayat impor, pengaturan judul portal.
+- `docs/contoh-xml.php`: unduh template XML agar admin punya acuan struktur.
+- `dashboard.php`: diubah menjadi **Beranda Panduan** mengikuti referensi desain (hero + pencarian,
+  statistik dokumentasi, kartu aplikasi, alur 4 langkah, banner SOP, pusat bantuan, unduhan offline),
+  dengan ringkasan tiket & operasional IT tetap tersedia.
+- **Design System v2** (`assets/css/app.css`): sidebar putih bergrup, topbar breadcrumb + pencarian global
+  (Ctrl + K) + indikator status sistem, kartu sudut lembut, tipografi Inter, tombol/pil/badge baru,
+  footer navy, responsif penuh; seluruh halaman lama otomatis mengikuti tema.
+- `assets/js/app.js`: drawer TOC (mobile), penanda bab aktif + progress, shortcut Ctrl/Cmd + K,
+  konfirmasi aksi destruktif, auto-hide notifikasi sukses.
+- `database/migration_batch8.sql` + tabel baru di `schema.sql`: `documents`, `document_sections`,
+  `document_files`, `document_imports`, `document_views`.
+- `database/seed/docs/`: data contoh (2 dokumen, 9 bab, gambar, dan PDF contoh) + panduan pemasangan.
+
+---
+
+## Format XML Dokumentasi (untuk Admin)
+
+Admin mengimpor panduan dari menu **Kelola Dokumentasi → Impor Dokumentasi**. Dua cara:
+
+1. **Satu paket `.zip`** berisi `document.xml` + folder gambar + file PDF (paling praktis).
+2. **File `.xml`** lalu pilih gambar dan PDF pada kolom unggahan terpisah.
+
+Contoh lengkap bisa diunduh langsung dari halaman impor (**Unduh contoh XML**) atau dilihat di
+`docs/contoh-xml.php`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<document>
+  <meta>
+    <slug>manual-project-management</slug>
+    <title>Manual Project Management System</title>
+    <subtitle>Panduan Proyek &amp; Tugas</subtitle>
+    <summary>Ringkasan singkat dokumen.</summary>
+    <version>v2.4 (2025 Teknis)</version>
+    <category>operasional</category>     <!-- operasional | administrasi | teknis -->
+    <badge>Aktif Digunakan</badge>
+    <audience>Seluruh Pegawai</audience>
+    <owner>Tim Transformasi Digital</owner>
+    <cover>cover.png</cover>
+  </meta>
+  <sections>
+    <section number="1" level="1" title="Pengenalan">
+      <body><![CDATA[
+        <p>Panduan singkat modul…</p>
+        <img src="gambar-1.png" alt="Dasbor" />
+      ]]></body>
+    </section>
+    <section number="1.1" level="2" title="Membuat Proyek Baru">
+      <body><![CDATA[ <ol><li>Buka menu Proyek</li><li>Klik “Proyek Baru”</li></ol> ]]></body>
+    </section>
+  </sections>
+  <files>
+    <pdf file="manual-lengkap.pdf" caption="Manual Lengkap Semua Modul" />
+  </files>
+</document>
+```
+
+**Aturan penting**
+
+| Bagian | Keterangan |
+|--------|------------|
+| `<slug>` | Opsional; otomatis dari judul. Jika bentrok, sistem menambah akhiran angka. |
+| `level` | `1` = bab, `2` = sub-bab, `3` = sub-sub-bab (mempengaruhi indentasi TOC). |
+| `number` | Nomor tampil di TOC (mis. `2.1`). Kosongkan untuk penomoran otomatis. |
+| `<body>` | HTML sederhana. Tag diizinkan: p, br, ul/ol/li, h2–h6, table, img, a, strong, em, pre, code, blockquote, figure, dl. Script/iframe/style otomatis dibuang. |
+| `<img src>` | Cukup nama file; sistem menulis ulang menjadi `uploads/docs/<slug>/<nama>`. |
+| `<pdf file>` | Nama file PDF yang diunggah. `caption` menjadi label tombol unduh. |
+| Mode **Ganti isi dokumen** | Slug tetap dipertahankan agar tautan lama tidak rusak. |
+
+Batas ukuran (dapat diubah di `config/config.php`): paket XML/ZIP 20 MB, satu PDF 25 MB, satu gambar 5 MB.
 
 ---
 
@@ -365,10 +473,25 @@ Perbaikan (sudah ada di repo, cukup upload ulang):
 
 ### `Unknown column ...` / tabel tidak ada
 Migrasi belum dijalankan. Cek bagian *Migrasi database* dan jalankan `migration_batch4.sql`,
-`migration_batch5.sql`, `migration_batch7.sql` berurutan. `install-check.php` menampilkan daftar tabel
+`migration_batch5.sql`, `migration_batch8.sql` berurutan (Batch 7/MikroTik tidak dipakai lagi). `install-check.php` menampilkan daftar tabel
 dan kolom yang masih kurang beserta batch asalnya.
 
 ### `Undefined constant` setelah update kode
-`config/config.php` di server lebih lama dari `config/config.example.php`. Tambahkan konstanta baru
-(lihat *Instalasi* langkah `ENCRYPT_KEY`), atau biarkan `includes/constants.php` mengisi default —
-hanya `ENCRYPT_KEY` yang wajib Anda isi sendiri.
+`config/config.php` di server lebih lama dari `config/config.example.php`. `includes/constants.php`
+sudah mengisi default untuk konstanta yang belum ada, tetapi bila konstanta **database** yang hilang
+(`DB_*`, `USERS_DB_*`) aplikasi akan menampilkan pesan yang menyebut nama konstanta tersebut —
+lengkapi dari `config/config.example.php`.
+
+### Impor dokumentasi gagal
+| Pesan | Penyebab & solusi |
+|-------|-------------------|
+| `Ekstensi PHP zip tidak tersedia` | Paket `.zip` butuh ekstensi `zip`. Unggah `document.xml` + gambar/PDF terpisah, atau aktifkan ekstensi `zip` di server. |
+| `Folder dokumentasi tidak dapat dibuat/ditulis` | `mkdir -p uploads/docs && chmod 755 uploads/docs` (pemilik = user web server). |
+| `XML tidak valid: …` | Pastikan root `<document>` dan file disimpan UTF-8 tanpa BOM ganda. Bandingkan dengan contoh XML. |
+| `File xxx bukan PDF yang valid` | File tidak diawali `%PDF-` (mungkin masih `.doc` yang di-rename). |
+| `Dokumen tidak memiliki <section>` | Setiap `<section>` wajib punya atribut `title` dan minimal satu `<body>`. |
+| `Ukuran paket melebihi batas` | Naikkan `DOCS_MAX_XML_SIZE` / `DOCS_MAX_PDF_SIZE` di `config/config.php`, atau sesuaikan `upload_max_filesize`. |
+
+### Halaman dokumentasi menampilkan 404 padahal file ada
+Periksa `.htaccess`: folder `docs/` **tidak boleh** ikut diblokir. Aturan yang benar hanya memblokir
+`config|includes|database|library`.

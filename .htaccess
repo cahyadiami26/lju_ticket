@@ -17,7 +17,11 @@ DirectoryIndex index.php
 </FilesMatch>
 
 # --- Blokir folder internal ---
+# CATATAN: `docs` adalah fitur Dokumentasi & SOP sehingga TIDAK boleh diblokir.
 RedirectMatch 403 ^/(config|includes|database|library)(/|$)
+
+# --- Impor dokumentasi (XML/ZIP) tidak perlu diakses via URL ---
+RedirectMatch 403 ^/docs/paket(/|$)
 
 # --- Header keamanan dasar ---
 <IfModule mod_headers.c>

@@ -3,7 +3,7 @@
  * Kompatibilitas Konstanta (defensif)
  *
  * config/config.php di server sering dibuat sejak Batch 1, sehingga konstanta
- * yang ditambahkan pada batch berikutnya (ENCRYPT_KEY, MIKROTIK_*, LOGO_URL, dst.)
+ * yang ditambahkan pada batch berikutnya (LOGO_URL, DB_CHARSET, ACCENT_*, dst.)
  * belum ada. Tanpa file ini, memakai konstanta yang belum didefinisikan
  * menghasilkan fatal error: "Undefined constant ...".
  *
@@ -26,7 +26,7 @@ if (!defined('APP_URL')) {
     $host   = $_SERVER['HTTP_HOST'] ?? 'helpdesk.lju.co.id';
     $dir    = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
     // buang sub-folder modul (mis. /tickets, /admin, /reports) agar APP_URL tetap base aplikasi
-    foreach (['/tickets', '/admin', '/reports', '/monitoring', '/network', '/settings', '/cron'] as $sub) {
+    foreach (['/tickets', '/admin', '/reports', '/network', '/settings', '/docs', '/cron', '/demo'] as $sub) {
         if ($dir === $sub || substr($dir, -strlen($sub)) === $sub) {
             $dir = substr($dir, 0, -strlen($sub));
         }
@@ -45,10 +45,7 @@ if (!defined('UPLOAD_DIR')) define('UPLOAD_DIR', __DIR__ . '/../uploads/tickets/
 if (!defined('UPLOAD_MAX_SIZE')) define('UPLOAD_MAX_SIZE', 10 * 1024 * 1024);
 if (!defined('UPLOAD_ALLOWED_EXT')) define('UPLOAD_ALLOWED_EXT', 'jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,txt,zip,mp4');
 
-// --- Monitoring MikroTik (Batch 7) ---
-if (!defined('MIKROTIK_POLL_SECONDS')) define('MIKROTIK_POLL_SECONDS', 60);
-if (!defined('MIKROTIK_HISTORY_DAYS')) define('MIKROTIK_HISTORY_DAYS', 7);
-
-// ENCRYPT_KEY sengaja TIDAK diberi default palsu: nilai lemah lebih berbahaya
-// daripada tidak ada. includes/mikrotik.php sudah menangani kondisi belum diisi,
-// dan menu Pengaturan akan menampilkan peringatan.
+// --- Dokumentasi & SOP (Batch 8) ---
+if (!defined('DOCS_MAX_PDF_SIZE')) define('DOCS_MAX_PDF_SIZE', 25 * 1024 * 1024);
+if (!defined('DOCS_MAX_IMAGE_SIZE')) define('DOCS_MAX_IMAGE_SIZE', 5 * 1024 * 1024);
+if (!defined('DOCS_MAX_XML_SIZE')) define('DOCS_MAX_XML_SIZE', 20 * 1024 * 1024);

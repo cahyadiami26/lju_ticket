@@ -42,6 +42,9 @@ if (empty($_SESSION['user_id'])) {
     exit;
 }
 
+// Catatan: halaman web selalu lewat file ini. Cron (cron/*.php) tidak memakai
+// session karena berjalan via CLI/HTTP token, dan meng-include db.php langsung.
+
 // Setelah user terautentikasi: muat helper auth (sekaligus db.php & functions.php)
 // agar is_it(), current_user(), e(), dan $pdo/$usersPdo selalu tersedia di halaman.
 require_once __DIR__ . '/auth.php';
