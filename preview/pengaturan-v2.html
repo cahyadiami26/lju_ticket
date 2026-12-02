@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratinjau Pengaturan — LJU IT Helpdesk</title>
+<!-- Memakai CSS aplikasi yang sebenarnya -->
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#1d3fb5">LJU</div>
+            <div style="min-width:0">
+                <div class="sidebar-brand-name">LJU IT Helpdesk</div>
+                <div class="sidebar-brand-sub">PT Lampung Jasa Utama</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-group-label">Struktur Dokumentasi</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">▦</span><span>Dashboard</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">📘</span><span>Panduan &amp; SOP</span><span class="sidebar-badge">6</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">❓</span><span>FAQ / Knowledge Base</span></a>
+            <div class="sidebar-group-label">Aplikasi Operasional</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">✉</span><span>Tiket Saya</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">＋</span><span>Buat Tiket</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">◉</span><span>Pengaduan Jaringan</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">🔔</span><span>Notifikasi</span><span class="sidebar-badge">3</span></a>
+            <div class="sidebar-group-label">Tata Kelola &amp; Panduan Teknis</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">⚙</span><span>Manajemen Tiket</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Kelola Dokumentasi</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">▤</span><span>Laporan &amp; Analitik</span></a>
+            <a href="#" class="sidebar-link active"><span class="sidebar-icon">⚙</span><span>Pengaturan</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <span class="avatar-initial" style="width:32px;height:32px;font-size:12px">AS</span>
+                <div style="min-width:0">
+                    <div class="sidebar-user-name">Ahmad Subandi</div>
+                    <div class="sidebar-user-role">Tim IT / Administrator</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn-icon sidebar-toggle" id="sidebarToggle" aria-expanded="false">☰</button>
+            <nav class="topbar-crumbs">
+                <a href="#">Beranda</a><span class="sep">›</span><strong>Pengaturan</strong>
+            </nav>
+            <div class="topbar-divider"></div>
+            <div class="topbar-user">
+                <div class="topbar-user-info">
+                    <div class="topbar-user-name">Ahmad Subandi</div>
+                    <div class="topbar-user-meta">Staf TI</div>
+                </div>
+                <span class="avatar-initial" style="width:36px;height:36px;font-size:13px">AS</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="alert alert-info">
+                <strong>Pratinjau statis</strong> — contoh tampilan halaman Pengaturan dengan layout kartu maksimal 2 kolom
+                (memakai <code>assets/css/app.css</code> asli). Nilai form adalah contoh.
+            </div>
+
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Pengaturan Sistem</h1>
+                    <p class="page-sub">Kelola kebijakan SLA, kanal notifikasi, identitas aplikasi, dan token cron dalam satu tempat.</p>
+                </div>
+                <div class="page-head-actions">
+                    <span class="pill pill-primary">🔒 Khusus Tim IT</span>
+                </div>
+            </div>
+
+            <nav class="settings-nav" aria-label="Navigasi seksi pengaturan">
+                <a href="#set-sla" class="settings-nav-item">
+                    <span class="settings-nav-icon">⏱</span>
+                    <span><span class="settings-nav-title">SLA &amp; Eskalasi</span><span class="settings-nav-sub">Batas waktu per prioritas</span></span>
+                </a>
+                <a href="#set-email" class="settings-nav-item">
+                    <span class="settings-nav-icon">✉</span>
+                    <span><span class="settings-nav-title">Email Perusahaan</span><span class="settings-nav-sub">SMTP &amp; pengirim</span></span>
+                </a>
+                <a href="#set-whatsapp" class="settings-nav-item">
+                    <span class="settings-nav-icon">💬</span>
+                    <span><span class="settings-nav-title">WhatsApp API</span><span class="settings-nav-sub">Gateway &amp; token</span></span>
+                </a>
+                <a href="#set-umum" class="settings-nav-item">
+                    <span class="settings-nav-icon">⚙</span>
+                    <span><span class="settings-nav-title">Umum &amp; Cron</span><span class="settings-nav-sub">Identitas aplikasi</span></span>
+                </a>
+                <a href="#set-log" class="settings-nav-item">
+                    <span class="settings-nav-icon">📋</span>
+                    <span><span class="settings-nav-title">Log Notifikasi</span><span class="settings-nav-sub">15 pengiriman terakhir</span></span>
+                </a>
+            </nav>
+
+            <!-- Baris 1: SLA + Email -->
+            <div class="settings-grid">
+                <section class="card settings-card" id="set-sla">
+                    <div class="settings-card-head">
+                        <span class="settings-card-icon">⏱</span>
+                        <div>
+                            <h3 class="card-title mb-0">SLA &amp; Eskalasi</h3>
+                            <p class="settings-card-sub">Target respons dan penyelesaian tiket per tingkat prioritas.</p>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-bottom:16px">
+                        <table class="table">
+                            <thead><tr><th>Prioritas</th><th>Respons (menit)</th><th>Penyelesaian (menit)</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="badge badge-critical">Critical</span></td>
+                                    <td><input type="number" class="form-control" value="15"></td>
+                                    <td><input type="number" class="form-control" value="120"></td></tr>
+                                <tr><td><span class="badge badge-high">High</span></td>
+                                    <td><input type="number" class="form-control" value="30"></td>
+                                    <td><input type="number" class="form-control" value="240"></td></tr>
+                                <tr><td><span class="badge badge-medium">Medium</span></td>
+                                    <td><input type="number" class="form-control" value="60"></td>
+                                    <td><input type="number" class="form-control" value="480"></td></tr>
+                                <tr><td><span class="badge badge-low">Low</span></td>
+                                    <td><input type="number" class="form-control" value="120"></td>
+                                    <td><input type="number" class="form-control" value="960"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="sla_warning_minutes">Peringatan mendekati SLA (menit)</label>
+                            <input type="number" id="sla_warning_minutes" class="form-control" value="60">
+                            <div class="form-hint">Notifikasi dikirim sekian menit sebelum batas.</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="sla_escalate_max_level">Maksimal eskalasi per tiket</label>
+                            <input type="number" id="sla_escalate_max_level" class="form-control" value="2">
+                            <div class="form-hint">Rentang 0–3 tingkat.</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="auto_close_days">Auto-close tiket Resolved (hari)</label>
+                            <input type="number" id="auto_close_days" class="form-control" value="7">
+                            <div class="form-hint">0 = nonaktif.</div>
+                        </div>
+                    </div>
+
+                    <label class="check-row">
+                        <input type="checkbox" checked>
+                        <span>Aktifkan eskalasi otomatis saat SLA terlewati</span>
+                    </label>
+
+                    <div class="settings-actions">
+                        <button type="button" class="btn btn-primary">Simpan Pengaturan SLA</button>
+                    </div>
+
+                    <div class="settings-divider"></div>
+                    <button type="button" class="btn btn-ghost">⟳ Jalankan Pemeriksaan SLA Sekarang</button>
+                </section>
+
+                <section class="card settings-card" id="set-email">
+                    <div class="settings-card-head">
+                        <span class="settings-card-icon">✉</span>
+                        <div>
+                            <h3 class="card-title mb-0">Email Perusahaan</h3>
+                            <p class="settings-card-sub">Konfigurasi SMTP untuk notifikasi tiket dan uji pengiriman.</p>
+                        </div>
+                    </div>
+
+                    <label class="check-row" style="margin-bottom:16px">
+                        <input type="checkbox" checked>
+                        <span>Kirim notifikasi tiket via email</span>
+                    </label>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="smtp_host">SMTP Host</label>
+                            <input type="text" id="smtp_host" class="form-control" placeholder="mail.lju.co.id" value="mail.lju.co.id">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_port">SMTP Port</label>
+                            <input type="number" id="smtp_port" class="form-control" value="587">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_username">Username SMTP</label>
+                            <input type="text" id="smtp_username" class="form-control" value="helpdesk@lju.co.id">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_password">Password SMTP</label>
+                            <input type="password" id="smtp_password" class="form-control" placeholder="•••••••• (biarkan kosong bila tidak diubah)">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_secure">Keamanan</label>
+                            <select id="smtp_secure" class="form-control">
+                                <option>STARTTLS (587)</option>
+                                <option>SSL (465)</option>
+                                <option>Tanpa enkripsi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="email_from">Alamat Pengirim</label>
+                            <input type="email" id="email_from" class="form-control" value="helpdesk@lju.co.id">
+                        </div>
+                        <div class="form-group">
+                            <label for="email_from_name">Nama Pengirim</label>
+                            <input type="text" id="email_from_name" class="form-control" value="LJU IT Helpdesk">
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="button" class="btn btn-primary">Simpan Email</button>
+                    </div>
+
+                    <div class="settings-divider"></div>
+                    <p class="settings-test-title">Uji pengiriman email</p>
+                    <form class="search-row" onsubmit="return false">
+                        <input type="email" class="form-control" style="flex:1;min-width:200px" placeholder="email@lju.co.id">
+                        <button type="button" class="btn btn-ghost">Kirim Email Uji</button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Baris 2: WhatsApp + Umum -->
+            <div class="settings-grid">
+                <section class="card settings-card" id="set-whatsapp">
+                    <div class="settings-card-head">
+                        <span class="settings-card-icon">💬</span>
+                        <div>
+                            <h3 class="card-title mb-0">WhatsApp API</h3>
+                            <p class="settings-card-sub">Gateway pengiriman pesan WhatsApp ke karyawan.</p>
+                        </div>
+                    </div>
+
+                    <label class="check-row" style="margin-bottom:16px">
+                        <input type="checkbox" checked>
+                        <span>Kirim notifikasi tiket via WhatsApp</span>
+                    </label>
+
+                    <div class="form-group">
+                        <label for="whatsapp_api_url">URL API Gateway</label>
+                        <input type="text" id="whatsapp_api_url" class="form-control" value="https://api.fonnte.com/send">
+                    </div>
+                    <div class="form-group">
+                        <label for="whatsapp_token">Token API</label>
+                        <input type="password" id="whatsapp_token" class="form-control" placeholder="•••••••• (biarkan kosong bila tidak diubah)">
+                    </div>
+
+                    <div class="alert alert-info text-sm">
+                        Nomor WhatsApp karyawan diambil dari kolom <code>phone</code>, <code>whatsapp</code>, atau <code>no_hp</code>
+                        pada tabel <code>users</code>. Nomor otomatis dinormalisasi ke format 62xxxxxxxxxx.
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="button" class="btn btn-primary">Simpan WhatsApp</button>
+                    </div>
+
+                    <div class="settings-divider"></div>
+                    <p class="settings-test-title">Uji pengiriman WhatsApp</p>
+                    <form class="search-row" onsubmit="return false">
+                        <input type="text" class="form-control" style="flex:1;min-width:200px" placeholder="08xxxxxxxxxx">
+                        <button type="button" class="btn btn-ghost">Kirim WA Uji</button>
+                    </form>
+                </section>
+
+                <section class="card settings-card" id="set-umum">
+                    <div class="settings-card-head">
+                        <span class="settings-card-icon">⚙</span>
+                        <div>
+                            <h3 class="card-title mb-0">Umum &amp; Cron</h3>
+                            <p class="settings-card-sub">Identitas aplikasi dan token penjadwalan otomatis.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="app_name">Nama Aplikasi</label>
+                        <input type="text" id="app_name" class="form-control" value="LJU IT Helpdesk">
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="ticket_prefix">Prefix Nomor Tiket</label>
+                            <input type="text" id="ticket_prefix" class="form-control" value="LJU">
+                        </div>
+                        <div class="form-group">
+                            <label for="cron_token">Token Cron (rahasia)</label>
+                            <input type="text" id="cron_token" class="form-control" value="cron_9f2ac71b">
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="button" class="btn btn-primary">Simpan</button>
+                    </div>
+
+                    <div class="settings-divider"></div>
+                    <p class="settings-test-title">Penjadwalan otomatis</p>
+                    <div class="alert alert-info text-sm" style="margin-bottom:0">
+                        Jadwalkan pemeriksaan SLA otomatis setiap 10 menit di cron server:
+                        <code class="settings-cron">*/10 * * * * curl -s "https://helpdesk.lju.co.id/cron/sla.php?token=TOKEN" &gt; /dev/null</code>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Log -->
+            <section class="card" id="set-log">
+                <div class="flex-between" style="margin-bottom:14px">
+                    <h3 class="card-title mb-0">Log Pengiriman Notifikasi</h3>
+                    <span class="pill">15 pengiriman terakhir</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Waktu</th><th>Kanal</th><th>Tujuan</th><th>Subjek</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">24 Nov 2026 09:12</td>
+                                <td><span class="badge badge-open">email</span></td>
+                                <td>ahmad.subandi@lju.co.id</td>
+                                <td class="text-muted text-sm">Tiket LJU-2026-0042 menunggu konfirmasi Anda</td>
+                                <td><span class="badge badge-resolved">sent</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">24 Nov 2026 08:40</td>
+                                <td><span class="badge badge-resolved">whatsapp</span></td>
+                                <td>6281270011223</td>
+                                <td class="text-muted text-sm">Peringatan SLA — tiket LJU-2026-0039</td>
+                                <td><span class="badge badge-critical">failed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <span>© 2026 PT Lampung Jasa Utama (Perseroda)</span>
+            <span class="footer-right">Biro IT — Transformasi Digital · helpdesk.lju.co.id</span>
+        </footer>
+    </div>
+</div>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

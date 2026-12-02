@@ -135,13 +135,26 @@ require_once __DIR__ . '/../includes/header.php';
 $prioLabel = ['critical' => 'Critical', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low'];
 ?>
 
-<?php if ($msg): ?><div class="alert alert-success"><?= e($msg) ?></div><?php endif; ?>
+<?php if ($msg): ?><div class="alert alert-success" data-auto-hide><?= e($msg) ?></div><?php endif; ?>
 <?php if ($err): ?><div class="alert alert-error"><?= e($err) ?></div><?php endif; ?>
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Pengaturan Sistem</h1>
+        <p class="page-sub">Kelola kebijakan SLA, kanal notifikasi, identitas aplikasi, dan token cron dalam satu tempat.</p>
+    </div>
+    <div class="page-head-actions">
+        <span class="pill pill-primary">🔒 Khusus Tim IT</span>
+    </div>
+</div>
 
 <?php if ($cronStats): ?>
 <div class="card">
-    <h3 class="card-title">Hasil Pemeriksaan SLA</h3>
-    <div class="stats-grid" style="margin-bottom:0">
+    <div class="flex-between" style="margin-bottom:14px">
+        <h3 class="card-title mb-0">Hasil Pemeriksaan SLA</h3>
+        <span class="badge badge-resolved">Selesai dijalankan</span>
+    </div>
+    <div class="settings-metrics">
         <div class="stat-card"><div class="stat-label">Dicek</div><div class="stat-value"><?= (int)$cronStats['checked'] ?></div></div>
         <div class="stat-card"><div class="stat-label">Peringatan Terkirim</div><div class="stat-value"><?= (int)$cronStats['warned'] ?></div></div>
         <div class="stat-card"><div class="stat-label">Melewati SLA</div><div class="stat-value" style="color:var(--danger)"><?= (int)$cronStats['breached'] ?></div></div>
@@ -154,158 +167,272 @@ $prioLabel = ['critical' => 'Critical', 'high' => 'High', 'medium' => 'Medium', 
 </div>
 <?php endif; ?>
 
-<div class="action-grid">
+<!-- Navigasi cepat antar seksi pengaturan -->
+<nav class="settings-nav no-print" aria-label="Navigasi seksi pengaturan">
+    <a href="#set-sla" class="settings-nav-item">
+        <span class="settings-nav-icon">⏱</span>
+        <span><span class="settings-nav-title">SLA &amp; Eskalasi</span><span class="settings-nav-sub">Batas waktu per prioritas</span></span>
+    </a>
+    <a href="#set-email" class="settings-nav-item">
+        <span class="settings-nav-icon">✉</span>
+        <span><span class="settings-nav-title">Email Perusahaan</span><span class="settings-nav-sub">SMTP &amp; pengirim</span></span>
+    </a>
+    <a href="#set-whatsapp" class="settings-nav-item">
+        <span class="settings-nav-icon">💬</span>
+        <span><span class="settings-nav-title">WhatsApp API</span><span class="settings-nav-sub">Gateway &amp; token</span></span>
+    </a>
+    <a href="#set-umum" class="settings-nav-item">
+        <span class="settings-nav-icon">⚙</span>
+        <span><span class="settings-nav-title">Umum &amp; Cron</span><span class="settings-nav-sub">Identitas aplikasi</span></span>
+    </a>
+    <a href="#set-log" class="settings-nav-item">
+        <span class="settings-nav-icon">📋</span>
+        <span><span class="settings-nav-title">Log Notifikasi</span><span class="settings-nav-sub">15 pengiriman terakhir</span></span>
+    </a>
+</nav>
+
+<!-- Dua kolom: baris 1 = SLA + Email -->
+<div class="settings-grid">
     <!-- SLA -->
-    <div class="card" style="margin-bottom:0">
-        <h3 class="card-title">SLA &amp; Eskalasi</h3>
+    <section class="card settings-card" id="set-sla">
+        <div class="settings-card-head">
+            <span class="settings-card-icon">⏱</span>
+            <div>
+                <h3 class="card-title mb-0">SLA &amp; Eskalasi</h3>
+                <p class="settings-card-sub">Target respons dan penyelesaian tiket per tingkat prioritas.</p>
+            </div>
+        </div>
+
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="section" value="sla">
 
-            <table class="table">
-                <thead><tr><th>Prioritas</th><th>Respons (menit)</th><th>Penyelesaian (menit)</th></tr></thead>
-                <tbody>
-                <?php foreach ($prioLabel as $p => $label): ?>
-                    <tr>
-                        <td><?= priority_badge($p) ?></td>
-                        <td><input type="number" min="1" name="response_<?= $p ?>" class="form-control" value="<?= (int)($policies[$p]['response_minutes'] ?? 60) ?>"></td>
-                        <td><input type="number" min="1" name="resolution_<?= $p ?>" class="form-control" value="<?= (int)($policies[$p]['resolution_minutes'] ?? 240) ?>"></td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
+            <div class="table-wrap" style="margin-bottom:16px">
+                <table class="table">
+                    <thead><tr><th>Prioritas</th><th>Respons (menit)</th><th>Penyelesaian (menit)</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($prioLabel as $p => $label): ?>
+                        <tr>
+                            <td><?= priority_badge($p) ?></td>
+                            <td><input type="number" min="1" name="response_<?= $p ?>" class="form-control" value="<?= (int)($policies[$p]['response_minutes'] ?? 60) ?>"></td>
+                            <td><input type="number" min="1" name="resolution_<?= $p ?>" class="form-control" value="<?= (int)($policies[$p]['resolution_minutes'] ?? 240) ?>"></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
 
-            <div class="form-group" style="margin-top:12px">
-                <label for="sla_warning_minutes">Peringatan mendekati SLA dikirim (menit sebelum batas)</label>
-                <input type="number" min="5" id="sla_warning_minutes" name="sla_warning_minutes" class="form-control" value="<?= (int)setting($pdo, 'sla_warning_minutes', 60) ?>">
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="sla_warning_minutes">Peringatan mendekati SLA (menit)</label>
+                    <input type="number" min="5" id="sla_warning_minutes" name="sla_warning_minutes" class="form-control" value="<?= (int)setting($pdo, 'sla_warning_minutes', 60) ?>">
+                    <div class="form-hint">Notifikasi dikirim sekian menit sebelum batas.</div>
+                </div>
+                <div class="form-group">
+                    <label for="sla_escalate_max_level">Maksimal eskalasi per tiket</label>
+                    <input type="number" min="0" max="3" id="sla_escalate_max_level" name="sla_escalate_max_level" class="form-control" value="<?= (int)setting($pdo, 'sla_escalate_max_level', 2) ?>">
+                    <div class="form-hint">Rentang 0–3 tingkat.</div>
+                </div>
+                <div class="form-group">
+                    <label for="auto_close_days">Auto-close tiket Resolved (hari)</label>
+                    <input type="number" min="0" id="auto_close_days" name="auto_close_days" class="form-control" value="<?= (int)setting($pdo, 'auto_close_days', 7) ?>">
+                    <div class="form-hint">0 = nonaktif.</div>
+                </div>
             </div>
-            <div class="form-group">
-                <label for="sla_escalate_max_level">Maksimal eskalasi otomatis per tiket</label>
-                <input type="number" min="0" max="3" id="sla_escalate_max_level" name="sla_escalate_max_level" class="form-control" value="<?= (int)setting($pdo, 'sla_escalate_max_level', 2) ?>">
-            </div>
-            <div class="form-group">
-                <label for="auto_close_days">Auto-close tiket Resolved setelah (hari, 0 = nonaktif)</label>
-                <input type="number" min="0" id="auto_close_days" name="auto_close_days" class="form-control" value="<?= (int)setting($pdo, 'auto_close_days', 7) ?>">
-            </div>
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+
+            <label class="check-row">
                 <input type="checkbox" name="sla_auto_escalate" value="1"<?= setting_bool($pdo, 'sla_auto_escalate', true) ? ' checked' : '' ?>>
-                Aktifkan eskalasi otomatis saat SLA terlewati
+                <span>Aktifkan eskalasi otomatis saat SLA terlewati</span>
             </label>
-            <button type="submit" class="btn btn-primary">Simpan Pengaturan SLA</button>
+
+            <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Simpan Pengaturan SLA</button>
+            </div>
         </form>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+        <div class="settings-divider"></div>
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="run_sla">
             <button type="submit" class="btn btn-ghost">⟳ Jalankan Pemeriksaan SLA Sekarang</button>
         </form>
-    </div>
+    </section>
 
     <!-- Email -->
-    <div class="card" style="margin-bottom:0">
-        <h3 class="card-title">Email Perusahaan</h3>
+    <section class="card settings-card" id="set-email">
+        <div class="settings-card-head">
+            <span class="settings-card-icon">✉</span>
+            <div>
+                <h3 class="card-title mb-0">Email Perusahaan</h3>
+                <p class="settings-card-sub">Konfigurasi SMTP untuk notifikasi tiket dan uji pengiriman.</p>
+            </div>
+        </div>
+
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="section" value="email">
 
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+            <label class="check-row" style="margin-bottom:16px">
                 <input type="checkbox" name="notify_email_enabled" value="1"<?= setting_bool($pdo, 'notify_email_enabled') ? ' checked' : '' ?>>
-                Kirim notifikasi tiket via email
+                <span>Kirim notifikasi tiket via email</span>
             </label>
-            <div class="form-group"><label for="smtp_host">SMTP Host</label>
-                <input type="text" id="smtp_host" name="smtp_host" class="form-control" placeholder="mail.lju.co.id" value="<?= e(setting($pdo, 'smtp_host', '')) ?>"></div>
-            <div class="form-group"><label for="smtp_port">SMTP Port</label>
-                <input type="number" id="smtp_port" name="smtp_port" class="form-control" value="<?= (int)setting($pdo, 'smtp_port', 587) ?>"></div>
-            <div class="form-group"><label for="smtp_username">Username SMTP</label>
-                <input type="text" id="smtp_username" name="smtp_username" class="form-control" value="<?= e(setting($pdo, 'smtp_username', '')) ?>"></div>
-            <div class="form-group"><label for="smtp_password">Password SMTP</label>
-                <input type="password" id="smtp_password" name="smtp_password" class="form-control" placeholder="<?= setting($pdo, 'smtp_password') ? '•••••••• (biarkan kosong bila tidak diubah)' : 'Password SMTP' ?>"></div>
-            <div class="form-group"><label for="smtp_secure">Keamanan</label>
-                <select id="smtp_secure" name="smtp_secure" class="form-control">
-                    <?php foreach (['tls' => 'STARTTLS (587)', 'ssl' => 'SSL (465)', 'none' => 'Tanpa enkripsi'] as $k => $v): ?>
-                        <option value="<?= $k ?>"<?= setting($pdo, 'smtp_secure', 'tls') === $k ? ' selected' : '' ?>><?= e($v) ?></option>
-                    <?php endforeach; ?>
-                </select></div>
-            <div class="form-group"><label for="email_from">Alamat Pengirim</label>
-                <input type="email" id="email_from" name="email_from" class="form-control" value="<?= e(setting($pdo, 'email_from', 'helpdesk@lju.co.id')) ?>"></div>
-            <div class="form-group"><label for="email_from_name">Nama Pengirim</label>
-                <input type="text" id="email_from_name" name="email_from_name" class="form-control" value="<?= e(setting($pdo, 'email_from_name', 'LJU IT Helpdesk')) ?>"></div>
-            <button type="submit" class="btn btn-primary">Simpan Email</button>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="smtp_host">SMTP Host</label>
+                    <input type="text" id="smtp_host" name="smtp_host" class="form-control" placeholder="mail.lju.co.id" value="<?= e(setting($pdo, 'smtp_host', '')) ?>">
+                </div>
+                <div class="form-group">
+                    <label for="smtp_port">SMTP Port</label>
+                    <input type="number" id="smtp_port" name="smtp_port" class="form-control" value="<?= (int)setting($pdo, 'smtp_port', 587) ?>">
+                </div>
+                <div class="form-group">
+                    <label for="smtp_username">Username SMTP</label>
+                    <input type="text" id="smtp_username" name="smtp_username" class="form-control" value="<?= e(setting($pdo, 'smtp_username', '')) ?>">
+                </div>
+                <div class="form-group">
+                    <label for="smtp_password">Password SMTP</label>
+                    <input type="password" id="smtp_password" name="smtp_password" class="form-control" placeholder="<?= setting($pdo, 'smtp_password') ? '•••••••• (biarkan kosong bila tidak diubah)' : 'Password SMTP' ?>">
+                </div>
+                <div class="form-group">
+                    <label for="smtp_secure">Keamanan</label>
+                    <select id="smtp_secure" name="smtp_secure" class="form-control">
+                        <?php foreach (['tls' => 'STARTTLS (587)', 'ssl' => 'SSL (465)', 'none' => 'Tanpa enkripsi'] as $k => $v): ?>
+                            <option value="<?= $k ?>"<?= setting($pdo, 'smtp_secure', 'tls') === $k ? ' selected' : '' ?>><?= e($v) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="email_from">Alamat Pengirim</label>
+                    <input type="email" id="email_from" name="email_from" class="form-control" value="<?= e(setting($pdo, 'email_from', 'helpdesk@lju.co.id')) ?>">
+                </div>
+                <div class="form-group">
+                    <label for="email_from_name">Nama Pengirim</label>
+                    <input type="text" id="email_from_name" name="email_from_name" class="form-control" value="<?= e(setting($pdo, 'email_from_name', 'LJU IT Helpdesk')) ?>">
+                </div>
+            </div>
+
+            <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Simpan Email</button>
+            </div>
         </form>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+        <div class="settings-divider"></div>
+        <p class="settings-test-title">Uji pengiriman email</p>
         <form method="post" class="search-row">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="test_channel">
             <input type="hidden" name="channel" value="email">
-            <input type="email" name="target" class="form-control" style="max-width:240px" placeholder="email@lju.co.id" required>
+            <input type="email" name="target" class="form-control" style="flex:1;min-width:200px" placeholder="email@lju.co.id" required>
             <button type="submit" class="btn btn-ghost">Kirim Email Uji</button>
         </form>
-    </div>
+    </section>
+</div>
 
+<!-- Dua kolom: baris 2 = WhatsApp + Umum -->
+<div class="settings-grid">
     <!-- WhatsApp -->
-    <div class="card" style="margin-bottom:0">
-        <h3 class="card-title">WhatsApp API</h3>
+    <section class="card settings-card" id="set-whatsapp">
+        <div class="settings-card-head">
+            <span class="settings-card-icon">💬</span>
+            <div>
+                <h3 class="card-title mb-0">WhatsApp API</h3>
+                <p class="settings-card-sub">Gateway pengiriman pesan WhatsApp ke karyawan.</p>
+            </div>
+        </div>
+
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="section" value="whatsapp">
 
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+            <label class="check-row" style="margin-bottom:16px">
                 <input type="checkbox" name="notify_whatsapp_enabled" value="1"<?= setting_bool($pdo, 'notify_whatsapp_enabled') ? ' checked' : '' ?>>
-                Kirim notifikasi tiket via WhatsApp
+                <span>Kirim notifikasi tiket via WhatsApp</span>
             </label>
-            <div class="form-group"><label for="whatsapp_api_url">URL API Gateway</label>
-                <input type="text" id="whatsapp_api_url" name="whatsapp_api_url" class="form-control" placeholder="https://api.fonnte.com/send" value="<?= e(setting($pdo, 'whatsapp_api_url', 'https://api.fonnte.com/send')) ?>"></div>
-            <div class="form-group"><label for="whatsapp_token">Token API</label>
-                <input type="password" id="whatsapp_token" name="whatsapp_token" class="form-control" placeholder="<?= setting($pdo, 'whatsapp_token') ? '•••••••• (biarkan kosong bila tidak diubah)' : 'Token API' ?>"></div>
+
+            <div class="form-group">
+                <label for="whatsapp_api_url">URL API Gateway</label>
+                <input type="text" id="whatsapp_api_url" name="whatsapp_api_url" class="form-control" placeholder="https://api.fonnte.com/send" value="<?= e(setting($pdo, 'whatsapp_api_url', 'https://api.fonnte.com/send')) ?>">
+            </div>
+            <div class="form-group">
+                <label for="whatsapp_token">Token API</label>
+                <input type="password" id="whatsapp_token" name="whatsapp_token" class="form-control" placeholder="<?= setting($pdo, 'whatsapp_token') ? '•••••••• (biarkan kosong bila tidak diubah)' : 'Token API' ?>">
+            </div>
+
             <div class="alert alert-info text-sm">
                 Nomor WhatsApp karyawan diambil dari kolom <code>phone</code>, <code>whatsapp</code>, atau <code>no_hp</code>
                 pada tabel <code>users</code>. Nomor otomatis dinormalisasi ke format 62xxxxxxxxxx.
             </div>
-            <button type="submit" class="btn btn-primary">Simpan WhatsApp</button>
+
+            <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Simpan WhatsApp</button>
+            </div>
         </form>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+        <div class="settings-divider"></div>
+        <p class="settings-test-title">Uji pengiriman WhatsApp</p>
         <form method="post" class="search-row">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="test_channel">
             <input type="hidden" name="channel" value="whatsapp">
-            <input type="text" name="target" class="form-control" style="max-width:200px" placeholder="08xxxxxxxxxx" required>
+            <input type="text" name="target" class="form-control" style="flex:1;min-width:200px" placeholder="08xxxxxxxxxx" required>
             <button type="submit" class="btn btn-ghost">Kirim WA Uji</button>
         </form>
-    </div>
-</div>
+    </section>
 
-<div class="card">
-    <h3 class="card-title">Umum &amp; Cron</h3>
-    <form method="post">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="save">
-        <input type="hidden" name="section" value="general">
-        <div class="action-grid">
-            <div class="form-group"><label for="app_name">Nama Aplikasi</label>
-                <input type="text" id="app_name" name="app_name" class="form-control" value="<?= e(setting($pdo, 'app_name', APP_NAME)) ?>"></div>
-            <div class="form-group"><label for="ticket_prefix">Prefix Nomor Tiket</label>
-                <input type="text" id="ticket_prefix" name="ticket_prefix" class="form-control" value="<?= e(setting($pdo, 'ticket_prefix', 'LJU')) ?>"></div>
-            <div class="form-group"><label for="cron_token">Token Cron (rahasia)</label>
-                <input type="text" id="cron_token" name="cron_token" class="form-control" value="<?= e(setting($pdo, 'cron_token', '')) ?>"></div>
+    <!-- Umum & Cron -->
+    <section class="card settings-card" id="set-umum">
+        <div class="settings-card-head">
+            <span class="settings-card-icon">⚙</span>
+            <div>
+                <h3 class="card-title mb-0">Umum &amp; Cron</h3>
+                <p class="settings-card-sub">Identitas aplikasi dan token penjadwalan otomatis.</p>
+            </div>
         </div>
-        <button type="submit" class="btn btn-primary">Simpan</button>
-    </form>
-    <div class="alert alert-info text-sm" style="margin-top:14px">
-        Jadwalkan pemeriksaan SLA otomatis setiap 10 menit di cron server:<br>
-        <code>*/10 * * * * curl -s "<?= e(rtrim(APP_URL, '/')) ?>/cron/sla.php?token=<?= e(setting($pdo, 'cron_token', 'TOKEN')) ?>" > /dev/null</code>
-    </div>
+
+        <form method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="save">
+            <input type="hidden" name="section" value="general">
+            <div class="form-group">
+                <label for="app_name">Nama Aplikasi</label>
+                <input type="text" id="app_name" name="app_name" class="form-control" value="<?= e(setting($pdo, 'app_name', APP_NAME)) ?>">
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="ticket_prefix">Prefix Nomor Tiket</label>
+                    <input type="text" id="ticket_prefix" name="ticket_prefix" class="form-control" value="<?= e(setting($pdo, 'ticket_prefix', 'LJU')) ?>">
+                </div>
+                <div class="form-group">
+                    <label for="cron_token">Token Cron (rahasia)</label>
+                    <input type="text" id="cron_token" name="cron_token" class="form-control" value="<?= e(setting($pdo, 'cron_token', '')) ?>">
+                </div>
+            </div>
+            <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+
+        <div class="settings-divider"></div>
+        <p class="settings-test-title">Penjadwalan otomatis</p>
+        <div class="alert alert-info text-sm" style="margin-bottom:0">
+            Jadwalkan pemeriksaan SLA otomatis setiap 10 menit di cron server:<br>
+            <code class="settings-cron">*/10 * * * * curl -s "<?= e(rtrim(APP_URL, '/')) ?>/cron/sla.php?token=<?= e(setting($pdo, 'cron_token', 'TOKEN')) ?>" > /dev/null</code>
+        </div>
+    </section>
 </div>
 
-<div class="card">
-    <h3 class="card-title">Log Pengiriman Notifikasi (15 terakhir)</h3>
+<!-- Log notifikasi -->
+<section class="card" id="set-log">
+    <div class="flex-between" style="margin-bottom:14px">
+        <h3 class="card-title mb-0">Log Pengiriman Notifikasi</h3>
+        <span class="pill">15 pengiriman terakhir</span>
+    </div>
     <?php if (empty($recentLogs)): ?>
-        <p class="text-muted">Belum ada pengiriman email/WhatsApp.</p>
+        <p class="text-muted" style="margin-bottom:0">Belum ada pengiriman email/WhatsApp.</p>
     <?php else: ?>
         <div class="table-wrap">
         <table class="table">
@@ -324,6 +451,6 @@ $prioLabel = ['critical' => 'Critical', 'high' => 'High', 'medium' => 'Medium', 
         </table>
         </div>
     <?php endif; ?>
-</div>
+</section>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
