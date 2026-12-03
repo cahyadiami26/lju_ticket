@@ -112,7 +112,10 @@ lju_ticket/
 │   ├── migration_batch5.sql # Migrasi SLA & notifikasi (DB lama)
 │   ├── migration_batch8.sql # Migrasi Dokumentasi & SOP (DB lama)
 │   ├── migration_batch9.sql # Migrasi modul SOP: kolom SOP + tanda baca (DB lama)
-│   └── seed/docs/           # Seed contoh dokumentasi (SQL + gambar + PDF)
+│   ├── migration_batch10.sql# Migrasi FAQ per aplikasi (kategori hierarkis)
+│   └── seed/
+│       ├── docs/            # Seed contoh dokumentasi (SQL + gambar + PDF)
+│       └── faq/faq_apps.sql # Seed 107 artikel FAQ per aplikasi
 ├── cron/
 │   └── sla.php              # Cron SLA & eskalasi (tiap 10 menit, token)
 ├── uploads/
@@ -187,11 +190,13 @@ lju_ticket/
    ```bash
    mysql -u lju_helpdesk -p lju_helpdesk < database/migration_batch8.sql
    mysql -u lju_helpdesk -p lju_helpdesk < database/migration_batch9.sql   # modul SOP
+   mysql -u lju_helpdesk -p lju_helpdesk < database/migration_batch10.sql  # FAQ per aplikasi
    ```
    Lalu (opsional) isi data contoh agar portal tidak kosong:
    ```bash
    cp -r database/seed/docs/files/manual-project-management uploads/docs/
    mysql -u lju_helpdesk -p lju_helpdesk < database/seed/docs/seed.sql
+   mysql -u lju_helpdesk -p lju_helpdesk < database/seed/faq/faq_apps.sql   # 107 FAQ per aplikasi
    ```
 10. Verifikasi hasil instalasi melalui **`https://helpdesk.lju.co.id/install-check.php`**
     (tanpa login/DB) — lalu hapus file tersebut setelah aplikasi normal.
@@ -210,10 +215,11 @@ lju_ticket/
 | **6** | **Reporting & Analytics + domPDF** — Dashboard manajerial, laporan SLA, export PDF (domPDF manual) | ✅ Selesai |
 | **8** | **Dokumentasi Aplikasi & SOP** — panduan online + TOC drawer, unduh PDF, impor XML/ZIP, tampilan baru | ✅ Selesai |
 | **9** | **Modul SOP** — kelola SOP (nomor, status, masa berlaku, tinjau ulang), halaman SOP pengguna, tanda baca, pengingat wajib baca | ✅ Selesai |
+| **10** | **FAQ per Aplikasi** — kategori hierarkis (Aplikasi Perusahaan → 11 sub-aplikasi), 107 artikel FAQ, pencarian & halaman detail | ✅ Selesai |
 | ~~7~~ | ~~Network Monitoring MikroTik~~ — dihapus atas permintaan (diganti Batch 8) | ❌ Dihapus |
 
-**Status: Batch 1–6 + Batch 8 + Batch 9 selesai** (A–H terpenuhi; modul MikroTik dihapus). Langkah selanjutnya:
-konfigurasi server, isi `config/config.php`, import database + `migration_batch8.sql` + `migration_batch9.sql`, install domPDF manual,
+**Status: Batch 1–6 + Batch 8 + Batch 9 + Batch 10 selesai** (A–H terpenuhi; modul MikroTik dihapus). Langkah selanjutnya:
+konfigurasi server, isi `config/config.php`, import database + `migration_batch8.sql` + `migration_batch9.sql` + `migration_batch10.sql`, install domPDF manual,
 aktifkan cron SLA, impor dokumentasi pertama, lalu uji di https://helpdesk.lju.co.id.
 
 ---
@@ -313,6 +319,28 @@ export PDF domPDF ✅ (`reports/export.php`) + export CSV untuk Excel ✅.
 | Impor XML SOP | Elemen `<type>sop</type>`, `<sop_number>`, `<sop_status>`, `<effective_date>`, `<review_date>`, `<mandatory>` | ✅ `includes/docs_import.php` |
 | Panduan → SOP | Panduan lama bisa dijadikan SOP tanpa unggah ulang XML | ✅ `admin/sop.php#jadikan-sop` |
 
+#### G3. FAQ per Aplikasi (Batch 10)
+| Fitur | Keterangan | Status |
+|-------|------------|--------|
+| Kategori hierarkis | Kategori induk + sub-kategori per aplikasi (2 tingkat) pada tabel terpisah `faq_categories` | ✅ `database/migration_batch10.sql` |
+| Sub-kategori aplikasi | Portal LJU, Presensi Online, Naskah Dinas, Pengarsipan, Webmail, Task Management, Pengadaan, SDM/HRD, Assessment, Helpdesk, Whistleblower — semuanya di bawah **Aplikasi Perusahaan** | ✅ 11 sub-kategori |
+| Halaman FAQ publik | Hero + pencarian, kartu kategori per aplikasi (jumlah pertanyaan + alamat aplikasi), daftar pertanyaan per kategori, detail artikel dengan breadcrumb & pertanyaan terkait | ✅ `faq.php` |
+| Isi artikel | Pertanyaan & jawaban dari `FAQ_Aplikasi_LJU.md` (104 pertanyaan) + 3 artikel kontak/dukungan = **107 artikel** | ✅ `database/seed/faq/faq_apps.sql` |
+| Pencarian | Mencari pada judul, pertanyaan, isi, dan kata kunci; bisa dibatasi per kategori | ✅ `faq_list()` |
+| Format jawaban | Penanda `**tebal**` dan URL otomatis menjadi tautan; seluruh teks di-escape (aman dari HTML/JS) | ✅ `faq_render_content()` |
+| Impor idempoten | Setiap artikel punya `source_key` (`faq-app/<aplikasi>/<nomor>`) sehingga seed aman diulang tanpa duplikasi | ✅ `uq_faq_source` |
+| Kelola FAQ (IT) | Pilih kategori induk/aplikasi (optgroup), field **Pertanyaan** terpisah dari judul internal, urutan, panel struktur kategori | ✅ `admin/faq.php` |
+| Pemeriksaan instalasi | `install-check.php` memeriksa tabel `faq_categories`, kolom baru, dan jumlah artikel yang sudah berkategori | ✅ |
+
+**Cara memasang:**
+```bash
+mysql -u lju_helpdesk -p lju_helpdesk < database/migration_batch10.sql   # tabel + kategori
+mysql -u lju_helpdesk -p lju_helpdesk < database/seed/faq/faq_apps.sql   # 107 artikel FAQ
+```
+
+> Catatan: kategori aplikasi FAQ **tidak** dimasukkan ke tabel `categories` (kategori tiket) agar
+> dropdown pembuatan tiket tetap bersih. Pratinjau desain tersedia di `preview/faq-v1.html`.
+
 > **Modul Monitoring MikroTik (Batch 7) dihapus** beserta halaman, cron, konstanta, dan tabelnya.
 > Tabel `mikrotik_*` di database lama boleh dibiarkan atau dihapus manual (lihat catatan di `migration_batch8.sql`).
 
@@ -325,13 +353,26 @@ Panduan. Seluruh komponen lama (tiket, jaringan, laporan, FAQ, pengaturan) otoma
 
 ### Migrasi database (bila sudah pernah import schema lama)
 - Batch 4 menambah tabel `rooms` + `network_checks` dan kolom `room_id`, `technician_action`, `checked_at`.
-- Jalankan berurutan: `mysql -u user -p lju_helpdesk < database/migration_batch4.sql`, lalu `< database/migration_batch5.sql`, `< database/migration_batch8.sql`, dan `< database/migration_batch9.sql` (Batch 6 hanya halaman laporan; Batch 7/MikroTik dihapus).
+- Jalankan berurutan: `mysql -u user -p lju_helpdesk < database/migration_batch4.sql`, lalu `< database/migration_batch5.sql`, `< database/migration_batch8.sql`, `< database/migration_batch9.sql`, dan `< database/migration_batch10.sql` (Batch 6 hanya halaman laporan; Batch 7/MikroTik dihapus).
 - Batch 8 menambah tabel `documents`, `document_sections`, `document_files`, `document_imports`, `document_views` + pengaturan portal dokumentasi.
 - Batch 9 menambah kolom SOP pada `documents` (`doc_type`, `sop_number`, `sop_status`, `effective_date`, `review_date`, `is_mandatory`) dan tabel `document_acknowledgements` (tanda "sudah dibaca"). Migrasinya idempoten (kolom hanya ditambah bila belum ada).
+- Batch 10 menambah tabel `faq_categories` (kategori FAQ hierarkis) dan kolom `faq_articles`: `faq_category_id`, `question`, `source_key` (unik, untuk impor idempoten), `sort_order`. Migrasi sekaligus mengisi 5 kategori induk + 11 sub-kategori aplikasi di bawah **Aplikasi Perusahaan** dan menautkan artikel lama. Data 107 artikel dimuat terpisah: `database/seed/faq/faq_apps.sql` (aman dijalankan berulang).
 - Instalasi baru cukup import `database/schema.sql` (sudah lengkap).
 
 ---
 ## Changelog
+
+### Batch 10 — FAQ per Aplikasi (2026-11-26)
+- `database/schema.sql`: tabel baru `faq_categories` (hierarkis: `parent_id`, `slug` unik, `icon`, `description`, `app_url`, `sort_order`, `is_active`); `faq_articles` mendapat kolom `faq_category_id` (FK, ON DELETE SET NULL), `question`, `source_key` (unik `uq_faq_source`), dan `sort_order`.
+- `database/migration_batch10.sql` (**baru**): migrasi idempoten untuk database lama — tabel `faq_categories`, kolom/indeks/FK baru (dijaga stored procedure sementara `lju_add_faq_column` + pengecekan `information_schema`), seed 5 kategori induk + 11 sub-kategori aplikasi di bawah **Aplikasi Perusahaan**, serta penautan artikel FAQ lama ke kategori baru.
+- `database/seed/faq/faq_apps.sql` (**baru**): 107 artikel FAQ (104 pertanyaan dari `FAQ_Aplikasi_LJU.md` + 3 artikel kontak & dukungan) dengan `source_key` unik sehingga aman dijalankan berulang (`ON DUPLICATE KEY UPDATE`). Jawaban dipertahankan apa adanya; satu jawaban dilengkapi catatan batas unggah 25 MB untuk modul Dokumentasi & SOP.
+- `includes/faq.php` (**baru**): helper `faq_categories_all()`, `faq_category_by_slug()`, `faq_category_parent()`, `faq_counts_by_category()`, `faq_list()`, `faq_get()`, `faq_record_view()`, `faq_portal_stats()`, `faq_popular()`, `faq_render_content()`, `faq_excerpt()`, `faq_keywords()`. Semua query dibungkus `try/catch` + `error_log`.
+- `faq.php`: ditulis ulang — beranda FAQ dengan hero, pencarian, statistik, kartu sub-kategori per aplikasi di bawah **Aplikasi Perusahaan**, daftar pertanyaan untuk kategori induk tanpa sub-kategori, panel artikel populer, halaman `?kategori=slug`, hasil `?q=`, serta detail `?id=` dengan breadcrumb, pertanyaan terkait, dan kata kunci.
+- `admin/faq.php`: dropdown **Kategori FAQ** berkelompok (optgroup induk → aplikasi), field **Pertanyaan** terpisah dari judul internal, field urutan, kategori wajib dipilih, panel **Struktur Kategori FAQ**, dan kolom tabel menampilkan jalur kategori (induk › aplikasi).
+- `assets/css/app.css`: komponen baru `.faq-group`, `.faq-app-grid`/`.faq-app-card`, `.faq-row`, layout detail `.faq-layout`, panel samping, CTA, serta `.admin-cat-tree` (responsif ≤980px dan ≤720px).
+- `install-check.php`: tabel `faq_categories` masuk daftar wajib, kolom baru `faq_articles` masuk daftar kritis, plus dua baris ringkasan (jumlah kategori & artikel yang sudah berkategori).
+- `preview/faq-v1.html` (**baru**): pratinjau statis halaman FAQ, detail artikel, dan admin memakai CSS asli.
+- `README.md`: bagian G3 (fitur FAQ per aplikasi), langkah migrasi/seed Batch 10, dan changelog ini.
 
 ### Perbaikan — Unggah PDF dokumentasi ditolak (2026-11-26)
 - **Akar masalah 1:** `.htaccess` memaksa `php_value upload_max_filesize 10M` / `post_max_size 12M`, menimpa php.ini 25 MB di hosting. Blok pemaksa dihapus dan diganti komentar + contoh `.user.ini.example`.

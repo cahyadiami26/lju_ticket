@@ -202,9 +202,33 @@ CREATE TABLE IF NOT EXISTS notification_logs (
 -- ------------------------------------------------------------
 -- FAQ / Knowledge Base
 -- ------------------------------------------------------------
+-- Kategori FAQ (Batch 10) — hierarki 2 tingkat: kategori induk → sub-kategori per aplikasi.
+-- Dipisahkan dari tabel `categories` (kategori tiket) agar form tiket tidak terpengaruh.
+CREATE TABLE IF NOT EXISTS faq_categories (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  parent_id   INT UNSIGNED DEFAULT NULL COMMENT 'NULL = kategori induk',
+  name        VARCHAR(120) NOT NULL,
+  slug        VARCHAR(120) NOT NULL,
+  icon        VARCHAR(16)  DEFAULT NULL,
+  description VARCHAR(255) DEFAULT NULL,
+  app_url     VARCHAR(255) DEFAULT NULL COMMENT 'Alamat aplikasi (mis. dms.lju.co.id)',
+  source_key  VARCHAR(80)  DEFAULT NULL COMMENT 'Kunci asal impor (idempoten)',
+  sort_order  INT          NOT NULL DEFAULT 0,
+  is_active   TINYINT(1)   NOT NULL DEFAULT 1,
+  created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_faqcat_slug (slug),
+  KEY idx_faqcat_parent (parent_id, sort_order),
+  CONSTRAINT fk_faqcat_parent FOREIGN KEY (parent_id) REFERENCES faq_categories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS faq_articles (
   id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   category_id  INT UNSIGNED DEFAULT NULL,
+  faq_category_id INT UNSIGNED DEFAULT NULL COMMENT 'Kategori FAQ hierarkis (Batch 10)',
+  question     VARCHAR(500) DEFAULT NULL COMMENT 'Pertanyaan asli (T:)',
+  source_key   VARCHAR(120) DEFAULT NULL COMMENT 'Kunci unik impor (idempoten)',
+  sort_order   INT NOT NULL DEFAULT 0,
   title        VARCHAR(255) NOT NULL,
   content      TEXT         NOT NULL,
   keywords     VARCHAR(255) DEFAULT NULL,
@@ -214,7 +238,10 @@ CREATE TABLE IF NOT EXISTS faq_articles (
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_faq_category (category_id),
-  CONSTRAINT fk_faq_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+  KEY idx_faq_faqcat (faq_category_id, sort_order),
+  UNIQUE KEY uq_faq_source (source_key),
+  CONSTRAINT fk_faq_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
+  CONSTRAINT fk_faq_faqcat FOREIGN KEY (faq_category_id) REFERENCES faq_categories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- ------------------------------------------------------------

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratinjau FAQ per Aplikasi — LJU IT Helpdesk</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#1d3fb5">LJU</div>
+            <div style="min-width:0">
+                <div class="sidebar-brand-name">LJU IT Helpdesk</div>
+                <div class="sidebar-brand-sub">PT Lampung Jasa Utama</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-group-label">Struktur Dokumentasi</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">▦</span><span>Dashboard</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">📘</span><span>Panduan Aplikasi</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">🎯</span><span>SOP Digital</span></a>
+            <a href="#" class="sidebar-link active"><span class="sidebar-icon">❓</span><span>FAQ / Knowledge Base</span></a>
+            <div class="sidebar-group-label">Aplikasi Operasional</div>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">✉</span><span>Tiket Saya</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">＋</span><span>Buat Tiket</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">◉</span><span>Pengaduan Jaringan</span></a>
+            <a href="#" class="sidebar-link"><span class="sidebar-icon">🔔</span><span>Notifikasi</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <span class="avatar-initial" style="width:32px;height:32px;font-size:12px">AS</span>
+                <div style="min-width:0">
+                    <div class="sidebar-user-name">Ahmad Subandi</div>
+                    <div class="sidebar-user-role">Staf TI</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn-icon sidebar-toggle" id="sidebarToggle" aria-expanded="false">☰</button>
+            <nav class="topbar-crumbs"><a href="#">Beranda</a><span class="sep">›</span><strong>FAQ / Knowledge Base</strong></nav>
+            <div class="topbar-divider"></div>
+            <div class="topbar-user">
+                <div class="topbar-user-info">
+                    <div class="topbar-user-name">Ahmad Subandi</div>
+                    <div class="topbar-user-meta">Staf TI</div>
+                </div>
+                <span class="avatar-initial" style="width:36px;height:36px;font-size:13px">AS</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="alert alert-info">
+                <strong>Pratinjau statis</strong> — halaman <code>faq.php</code> dan <code>admin/faq.php</code>
+                memakai <code>assets/css/app.css</code> asli. Data contoh diambil dari
+                <code>FAQ_Aplikasi_LJU.md</code> (107 artikel, 12 kategori).
+            </div>
+
+            <section class="docs-hero faq-hero">
+                <div class="docs-hero-inner">
+                    <div class="doc-meta-row">
+                        <span class="pill pill-primary">💡 Knowledge Base</span>
+                        <span class="pill">Dikelola Tim TI LJU</span>
+                    </div>
+                    <h1 class="docs-hero-title">Pusat Bantuan &amp; FAQ Aplikasi</h1>
+                    <p class="docs-hero-sub">
+                        Temukan jawaban atas pertanyaan yang paling sering muncul seputar aplikasi internal
+                        PT Lampung Jasa Utama — mulai dari Portal LJU, presensi, naskah dinas, hingga pengadaan.
+                    </p>
+                    <form class="docs-search" onsubmit="return false">
+                        <span class="docs-search-icon">🔎</span>
+                        <input type="search" class="docs-search-input" placeholder="Cari pertanyaan… (mis. login, cuti, surat, printer)">
+                        <button type="submit" class="btn btn-primary">Cari</button>
+                    </form>
+                    <div class="docs-hero-links">
+                        <a href="#" class="docs-hero-link">📘 Dokumentasi &amp; SOP</a>
+                        <a href="#" class="docs-hero-link">🎫 Buat Tiket Bantuan</a>
+                        <a href="#kategori" class="docs-hero-link">📂 Jelajahi Kategori</a>
+                    </div>
+                </div>
+                <div class="docs-stats">
+                    <div class="docs-stat"><div class="docs-stat-value">107</div><div class="docs-stat-label">Artikel FAQ</div></div>
+                    <div class="docs-stat"><div class="docs-stat-value">11</div><div class="docs-stat-label">Aplikasi Terdokumentasi</div></div>
+                    <div class="docs-stat"><div class="docs-stat-value">16</div><div class="docs-stat-label">Kategori</div></div>
+                    <div class="docs-stat"><div class="docs-stat-value">4.812</div><div class="docs-stat-label">Total Dibaca</div></div>
+                </div>
+            </section>
+
+            <section class="faq-group" id="kategori">
+                <div class="docs-section-head">
+                    <h2 class="docs-section-title"><span class="faq-group-icon">▦</span> Aplikasi Perusahaan</h2>
+                    <span class="docs-section-count">100 artikel · 11 aplikasi</span>
+                </div>
+                <p class="faq-group-sub">Panduan dan pertanyaan umum untuk seluruh aplikasi internal PT Lampung Jasa Utama.</p>
+                <div class="faq-app-grid">
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">⌂</span>
+                        <span class="faq-app-name">Portal LJU</span>
+                        <span class="faq-app-desc">Login SSO, App Selector, log aktivitas, dan logout.</span>
+                        <span class="faq-app-foot"><span>8 pertanyaan</span><span class="faq-app-url">lju.co.id/dashboard</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">◷</span>
+                        <span class="faq-app-name">Presensi Online</span>
+                        <span class="faq-app-desc">Check-in/check-out, koreksi presensi, dan rekap kehadiran.</span>
+                        <span class="faq-app-foot"><span>8 pertanyaan</span><span class="faq-app-url">hris.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">✉</span>
+                        <span class="faq-app-name">Naskah Dinas (DMS)</span>
+                        <span class="faq-app-desc">Surat masuk/keluar, surat tugas, nota dinas, disposisi, verifikasi.</span>
+                        <span class="faq-app-foot"><span>9 pertanyaan</span><span class="faq-app-url">dms.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">▤</span>
+                        <span class="faq-app-name">Pengarsipan (Arsip)</span>
+                        <span class="faq-app-desc">Arsip digital &amp; fisik, pencarian lanjutan, pengingat kedaluwarsa.</span>
+                        <span class="faq-app-foot"><span>8 pertanyaan</span><span class="faq-app-url">dms.lju.co.id/arsip</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">✉</span>
+                        <span class="faq-app-name">Webmail Korporat</span>
+                        <span class="faq-app-desc">Email perusahaan (Roundcube), kontak, dan kalender.</span>
+                        <span class="faq-app-foot"><span>9 pertanyaan</span><span class="faq-app-url">mail.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">▦</span>
+                        <span class="faq-app-name">Task Management (PM)</span>
+                        <span class="faq-app-desc">Proyek, tugas, papan kanban, dan lampiran.</span>
+                        <span class="faq-app-foot"><span>10 pertanyaan</span><span class="faq-app-url">pm.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">▣</span>
+                        <span class="faq-app-name">Pengadaan</span>
+                        <span class="faq-app-desc">Aset, ATK, kendaraan, ruang rapat, dan laporan kerusakan.</span>
+                        <span class="faq-app-foot"><span>10 pertanyaan</span><span class="faq-app-url">pengadaan.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">◷</span>
+                        <span class="faq-app-name">SDM / HRD (HRIS)</span>
+                        <span class="faq-app-desc">Cuti, lembur, klaim biaya, dokumen karyawan, dan KPI.</span>
+                        <span class="faq-app-foot"><span>11 pertanyaan</span><span class="faq-app-url">hris.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">▤</span>
+                        <span class="faq-app-name">Assessment</span>
+                        <span class="faq-app-desc">Ujian/asesmen online, token, dan kesiapan perangkat.</span>
+                        <span class="faq-app-foot"><span>9 pertanyaan</span><span class="faq-app-url">assessment.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">❓</span>
+                        <span class="faq-app-name">Helpdesk</span>
+                        <span class="faq-app-desc">Tiket bantuan IT, panduan, SOP, dan pengaduan jaringan.</span>
+                        <span class="faq-app-foot"><span>13 pertanyaan</span><span class="faq-app-url">helpdesk.lju.co.id</span></span>
+                    </a>
+                    <a class="faq-app-card" href="#">
+                        <span class="faq-app-icon">⚑</span>
+                        <span class="faq-app-name">Whistleblower</span>
+                        <span class="faq-app-desc">Kanal pelaporan dugaan pelanggaran (khusus Direksi).</span>
+                        <span class="faq-app-foot"><span>5 pertanyaan</span><span class="faq-app-url">—</span></span>
+                    </a>
+                </div>
+            </section>
+
+            <section class="faq-group">
+                <div class="docs-section-head">
+                    <h2 class="docs-section-title"><span class="faq-group-icon">◉</span> Internet &amp; Jaringan</h2>
+                    <span class="docs-section-count">0 artikel</span>
+                </div>
+                <p class="faq-group-sub">Koneksi internet, WiFi, LAN, dan akses ke aplikasi.</p>
+            </section>
+
+            <section class="faq-group">
+                <div class="docs-section-head">
+                    <h2 class="docs-section-title"><span class="faq-group-icon">⚠</span> Troubleshooting Umum</h2>
+                    <span class="docs-section-count">7 artikel</span>
+                </div>
+                <p class="faq-group-sub">Langkah awal mengatasi kendala yang sering terjadi.</p>
+                <div class="faq-list">
+                    <a class="faq-row" href="#"><span class="faq-row-q">Aplikasi tidak terbuka / halaman kosong (blank).</span><span class="faq-row-meta">21 dilihat</span></a>
+                    <a class="faq-row" href="#"><span class="faq-row-q">Muncul pesan 403 / 404 / &quot;Akses ditolak&quot;.</span><span class="faq-row-meta">34 dilihat</span></a>
+                    <a class="faq-row" href="#"><span class="faq-row-q">Data yang saya input tidak muncul.</span><span class="faq-row-meta">47 dilihat</span></a>
+                    <a class="faq-row" href="#"><span class="faq-row-q">Upload file gagal.</span><span class="faq-row-meta">60 dilihat</span></a>
+                    <a class="faq-row" href="#"><span class="faq-row-q">Muncul &quot;sesi berakhir&quot; saat mengisi form.</span><span class="faq-row-meta">73 dilihat</span></a>
+                    <a class="faq-row" href="#"><span class="faq-row-q">Tampilan berantakan atau tidak sesuai.</span><span class="faq-row-meta">86 dilihat</span></a>
+                    <a class="faq-row" href="#"><span class="faq-row-q">Saya mencurigai akun dipakai orang lain.</span><span class="faq-row-meta">99 dilihat</span></a>
+                </div>
+            </section>
+
+            <section class="card docs-popular" style="margin-top:26px">
+                <h3 class="card-title">🔥 Paling Banyak Dibaca</h3>
+                <ul class="popular-list">
+                    <li><span class="popular-rank">1</span><a class="popular-title" href="#">Bagaimana cara login ke Portal LJU?</a><span class="popular-meta">Portal LJU</span></li>
+                    <li><span class="popular-rank">2</span><a class="popular-title" href="#">Bagaimana cara check-in?</a><span class="popular-meta">Presensi Online</span></li>
+                    <li><span class="popular-rank">3</span><a class="popular-title" href="#">Bagaimana mengajukan cuti?</a><span class="popular-meta">SDM / HRD (HRIS)</span></li>
+                </ul>
+            </section>
+
+            <div class="card faq-cta">
+                <div>
+                    <h3 class="card-title" style="margin-bottom:2px">Pertanyaan Anda belum terjawab?</h3>
+                    <p class="text-muted text-sm" style="margin:0">Buat tiket bantuan agar Tim TI dapat menindaklanjuti kendala Anda secara langsung.</p>
+                </div>
+                <a href="#" class="btn btn-primary">Buat Tiket Bantuan</a>
+            </div>
+
+            <div class="docs-section-head" style="margin-top:34px">
+                <h2 class="docs-section-title">Contoh Halaman Detail Artikel</h2>
+                <span class="docs-section-count">faq.php?id=…</span>
+            </div>
+            <div class="faq-layout">
+                <article class="card faq-article">
+                    <nav class="crumbs">
+                        <a href="#">Dashboard</a><span>›</span><a href="#">FAQ</a><span>›</span>
+                        <a href="#">Aplikasi Perusahaan</a><span>›</span><a href="#">Portal LJU</a>
+                    </nav>
+                    <div class="doc-meta-row" style="margin-top:14px">
+                        <a class="pill pill-primary" href="#">⌂ Portal LJU</a>
+                        <span class="pill">128 dilihat</span>
+                        <span class="pill">Diperbarui 26 Nov 2026</span>
+                    </div>
+                    <h1 class="faq-question">Bagaimana cara login ke Portal LJU?</h1>
+                    <div class="faq-answer">Buka <a href="https://lju.co.id/dashboard" target="_blank" rel="noopener noreferrer">https://lju.co.id/dashboard</a>, masukkan username dan password akun korporat, lalu klik <strong>Masuk</strong>. Setelah berhasil Anda akan diarahkan ke halaman <strong>App Selector</strong>.</div>
+                    <div class="faq-feedback">
+                        <span class="faq-feedback-label">Apakah jawaban ini membantu?</span>
+                        <a href="#" class="btn btn-ghost btn-sm">Belum — buat tiket</a>
+                        <a href="#" class="btn btn-ghost btn-sm">← Semua FAQ</a>
+                    </div>
+                    <div class="faq-keywords">
+                        <a class="tag" href="#">login</a><a class="tag" href="#">portal</a><a class="tag" href="#">sso</a>
+                    </div>
+                </article>
+                <aside class="faq-side">
+                    <div class="card faq-side-card">
+                        <h3 class="card-title">Pertanyaan Terkait</h3>
+                        <ul class="faq-related"><li><a href="#">Apa itu halaman App Selector?</a></li>
+<li><a href="#">Mengapa ada aplikasi yang tidak bisa diklik / bertanda &quot;Khusus Direksi&quot;?</a></li>
+<li><a href="#">Bagaimana melihat riwayat aktivitas akun saya?</a></li>
+<li><a href="#">Bagaimana cara keluar dari portal?</a></li></ul>
+                    </div>
+                    <div class="card faq-side-card faq-help">
+                        <div class="faq-help-icon">🛟</div>
+                        <h3 class="card-title" style="margin-bottom:4px">Masih butuh bantuan?</h3>
+                        <p class="text-muted text-sm">Sampaikan kendala Anda kepada Tim TI melalui tiket.</p>
+                        <a href="#" class="btn btn-primary btn-sm" style="width:100%">Buat Tiket Bantuan</a>
+                        <a href="#" class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px">Baca Dokumentasi &amp; SOP</a>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="docs-section-head" style="margin-top:34px">
+                <h2 class="docs-section-title">Admin — Struktur Kategori FAQ</h2>
+                <span class="docs-section-count">admin/faq.php</span>
+            </div>
+            <div class="card">
+                <h3 class="card-title">Struktur Kategori FAQ</h3>
+                <p class="text-muted text-sm" style="margin-top:-6px">
+                    Setiap aplikasi memiliki sub-kategori di bawah <strong>Aplikasi Perusahaan</strong>.
+                </p>
+                <div class="admin-cat-tree">
+                    <div class="admin-cat-root">
+                        <a class="admin-cat-root-name" href="#"><span class="faq-group-icon">▦</span> Aplikasi Perusahaan</a>
+                        <div class="admin-cat-children">
+                            <a class="admin-cat-child" href="#">Portal LJU<span class="admin-cat-url">lju.co.id/dashboard</span></a>
+                            <a class="admin-cat-child" href="#">Presensi Online<span class="admin-cat-url">hris.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">Naskah Dinas (DMS)<span class="admin-cat-url">dms.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">Pengarsipan (Arsip)<span class="admin-cat-url">dms.lju.co.id/arsip</span></a>
+                            <a class="admin-cat-child" href="#">Webmail Korporat<span class="admin-cat-url">mail.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">Task Management (PM)<span class="admin-cat-url">pm.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">Pengadaan<span class="admin-cat-url">pengadaan.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">SDM / HRD (HRIS)<span class="admin-cat-url">hris.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">Assessment<span class="admin-cat-url">assessment.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">Helpdesk<span class="admin-cat-url">helpdesk.lju.co.id</span></a>
+                            <a class="admin-cat-child" href="#">Whistleblower<span class="admin-cat-url">—</span></a>
+                        </div>
+                    </div>
+                    <div class="admin-cat-root">
+                        <a class="admin-cat-root-name" href="#"><span class="faq-group-icon">⚠</span> Troubleshooting Umum</a>
+                        <div class="admin-cat-children"><a class="admin-cat-child" href="#">7 artikel</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Tambah / Ubah Artikel</h3>
+                <form onsubmit="return false">
+                    <div class="form-group">
+                        <label>Kategori FAQ *</label>
+                        <select class="form-control">
+                            <optgroup label="▦ Aplikasi Perusahaan">
+                                <option>Aplikasi Perusahaan (umum)</option>
+                                <option selected>— Portal LJU</option>
+                                <option>— Presensi Online</option>
+                                <option>— Naskah Dinas (DMS)</option>
+                            </optgroup>
+                            <optgroup label="⚠ Troubleshooting Umum"><option>Troubleshooting Umum (umum)</option></optgroup>
+                        </select>
+                        <div class="form-hint">Kategori per aplikasi berada di bawah <em>Aplikasi Perusahaan</em>.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Pertanyaan (tampil sebagai judul di halaman FAQ)</label>
+                        <input type="text" class="form-control" value="Bagaimana cara login ke Portal LJU?">
+                    </div>
+                    <div class="form-group">
+                        <label>Judul Internal *</label>
+                        <input type="text" class="form-control" value="Bagaimana cara login ke Portal LJU?">
+                        <div class="form-hint">Dipakai pada daftar admin &amp; pencarian.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Jawaban / Isi Panduan *</label>
+                        <textarea class="form-control" style="min-height:120px">Buka https://lju.co.id/dashboard, masukkan username dan password akun korporat, lalu klik **Masuk**. Setelah berhasil Anda akan diarahkan ke halaman **App Selector**.</textarea>
+                        <div class="form-hint">Gunakan **teks** untuk menebalkan, dan tulis URL lengkap agar otomatis menjadi tautan.</div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group"><label>Kata Kunci</label><input type="text" class="form-control" value="login portal sso"></div>
+                        <div class="form-group"><label>Urutan</label><input type="number" class="form-control" value="1"></div>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>© 2026 PT Lampung Jasa Utama (Perseroda)</span>
+            <span class="footer-right">Biro IT — Transformasi Digital</span>
+        </footer>
+    </div>
+</div>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

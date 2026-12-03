@@ -257,6 +257,7 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
         'document_sections' => 'Batch 8', 'document_files' => 'Batch 8',
         'document_imports' => 'Batch 8', 'document_views' => 'Batch 8',
         'document_acknowledgements' => 'Batch 9 (SOP)',
+        'faq_categories' => 'Batch 10 (FAQ per aplikasi)',
     ];
     $existing = [];
     foreach ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_NUM) as $r) $existing[] = $r[0];
@@ -282,6 +283,8 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
                                 'level' => 'Batch 8', 'sort_order' => 'Batch 8'],
         'document_files' => ['document_id' => 'Batch 8', 'kind' => 'Batch 8', 'file_path' => 'Batch 8',
                              'mime_type' => 'Batch 8', 'download_count' => 'Batch 8'],
+        'faq_articles' => ['faq_category_id' => 'Batch 10', 'question' => 'Batch 10',
+                           'source_key' => 'Batch 10', 'sort_order' => 'Batch 10'],
     ];
     foreach ($critical as $t => $cols) {
         if (!in_array($t, $existing, true)) continue;
@@ -294,6 +297,24 @@ section('Konfigurasi & Database', function () use ($configFile, $root, &$pdo, &$
         row('Kolom tabel ' . $t, empty($miss) ? 'ok' : 'bad',
             empty($miss) ? 'kolom fitur lengkap'
                 : 'KURANG: ' . implode(', ', $miss) . ' — jalankan migrasi batch terkait');
+    }
+
+    // Kategori FAQ per aplikasi (Batch 10)
+    if (in_array('faq_categories', $existing, true) && in_array('faq_articles', $existing, true)) {
+        try {
+            $rootCount = (int)$pdo->query('SELECT COUNT(*) c FROM faq_categories WHERE parent_id IS NULL')->fetch()['c'];
+            $appCount  = (int)$pdo->query('SELECT COUNT(*) c FROM faq_categories WHERE parent_id IS NOT NULL')->fetch()['c'];
+            $faqTotal  = (int)$pdo->query('SELECT COUNT(*) c FROM faq_articles')->fetch()['c'];
+            $faqLinked = (int)$pdo->query('SELECT COUNT(*) c FROM faq_articles WHERE faq_category_id IS NOT NULL')->fetch()['c'];
+            row('Kategori FAQ', $rootCount > 0 ? 'ok' : 'warn',
+                $rootCount . ' kategori induk, ' . $appCount . ' sub-kategori aplikasi'
+                . ($rootCount === 0 ? ' — jalankan database/migration_batch10.sql' : ''));
+            row('Artikel FAQ berkategori', $faqTotal > 0 && $faqLinked === $faqTotal ? 'ok' : 'warn',
+                $faqLinked . ' dari ' . $faqTotal . ' artikel tertaut kategori'
+                . ($faqTotal === 0 ? ' — impor database/seed/faq/faq_apps.sql' : ''));
+        } catch (Throwable $e) {
+            row('Kategori FAQ', 'warn', 'Tidak dapat diperiksa: ' . htmlspecialchars($e->getMessage()));
+        }
     }
 
     // Data minimal
